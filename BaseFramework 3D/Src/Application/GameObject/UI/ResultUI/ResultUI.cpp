@@ -180,11 +180,11 @@ void ResultUI::DrawSprite()
 	DrawFullScreenBox(Math::Color{ 0.0f, 0.0f, 0.0f, 0.8f });
 
 	// RESULT
-	DrawLabel(Math::Vector2{ 0, 260 }, kWhiteColor, FontID::Future128, "RESULT");
+	DrawLabel(Math::Vector2{ 0, 260 }, kWhiteColor, FontID::Future128, " RESULT");
 
 	// スコア
 	DrawLabel(Math::Vector2{ 0, 150 }, kWhiteColor, FontID::Future48, "SCORE");
-	const std::string scoreText = std::to_string(m_displayScore);
+	const std::string scoreText = " " + std::to_string(m_displayScore);
 	DrawLabel(Math::Vector2{ 0, 80 }, kWhiteColor, FontID::Future128, scoreText.c_str());
 
 	// ランク

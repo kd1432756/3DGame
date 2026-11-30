@@ -404,8 +404,20 @@ private:
 
 	float m_prankCooldownTimer = 0.0f;
 
-	static constexpr float kPrankCooldownMax = 25.0f;	// 朝のクールダウン(秒)
-	static constexpr float kPrankCooldownMin = 8.0f;	// 夜のクールダウン(秒)
+	static constexpr float kPrankCooldownMax = 25.0f;	// 朝のクールダウン
+	static constexpr float kPrankCooldownMin = 8.0f;	// 夜のクールダウン
+
+	//============================================================
+	// 処理負荷	
+	//============================================================
+
+	static constexpr float kDropCheckInterval = 1.0f;
+	float m_dropCheckTimer = 0.0f;
+	std::array<std::string, Inventory::MaxItem> m_lastCheckedItems;
+
+	// A*の上限
+	static constexpr int kMaxPathCandidates = 5;
+
 
 private:
 

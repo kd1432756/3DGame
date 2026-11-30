@@ -127,7 +127,7 @@ void GameStateUI::DrawSprite()
 
 	case DisplayState::CountDown:
 
-		text = std::to_string(m_count);
+		text = " " + std::to_string(m_count);
 
 		break;
 

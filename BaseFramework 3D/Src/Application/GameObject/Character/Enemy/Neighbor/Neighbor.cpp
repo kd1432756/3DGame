@@ -819,78 +819,104 @@ bool Neighbor::FindBestSearchItem(SearchItemCandidate& outCandidate)
 
 	const float searchDistanceSq = searchRadius * searchRadius;
 
-	float bestUtility = 0.0f;
+	//============================================================
+	// ① 候補を絞り込む
+	//============================================================
+
+	struct Entry
+	{
+		std::shared_ptr<Item> item;
+		float sortKey;
+	};
+
+	std::vector<Entry> entries;
+
+	// 使えるかのキャッシュを格納
+	std::unordered_map<std::string, bool> usableCache;
 
 	for (const auto& obj : objList)
 	{
-		if (!obj)
-		{
-			continue;
-		}
+		if (!obj) continue;
 
 		const auto item = std::dynamic_pointer_cast<Item>(obj);
 
 		if (!item || item->IsExpired()) continue;
 
-		if (item->GetMode() == ItemMode::InInventory)
-		{
-			continue;
-		}
-
-		//========================================================
-		// 距離
-		//========================================================
+		if (item->GetMode() == ItemMode::InInventory) continue;
 
 		Math::Vector3 diff = item->GetPos() - m_pos;
-
 		diff.y = 0.0f;
 
 		const bool isCurrentTarget = (m_state == State::SearchItem && m_wpSearchItem.lock() == item);
 
-		if (!isCurrentTarget && diff.LengthSquared() > searchDistanceSq)
-		{
-			continue;
-		}
+		const float distSq = diff.LengthSquared();
+
+		if (!isCurrentTarget && distSq > searchDistanceSq) continue;
 
 		const ItemData& itemData = item->GetItemData();
 
 		if (!itemData.HasPrankUse()) continue;
-		if (!CanUseItemForPrank(itemData)) continue;
 
-		//========================================================
-		// すでにインベントリにあるアイテムなら不要
-		//========================================================
+		const auto& path = itemData.GetItemPath();
 
-		if (HasInventoryItem(itemData.GetItemPath()))
+		bool usable = false;
+
+		const auto cached = usableCache.find(path);
+
+		// キャッシュを使って検索
+		if (cached != usableCache.end())
 		{
-			continue;
+			usable = cached->second;
+		}
+		else
+		{
+			// 使えるか
+			usable = CanUseItemForPrank(itemData);
+
+			usableCache.emplace(path, usable);
 		}
 
-		//========================================================
-		// 経路探索
-		//========================================================
+		if (!usable) continue;
+
+		if (HasInventoryItem(path)) continue;
+
+		// 使えるなら、直線距離を格納
+		entries.push_back({ item, isCurrentTarget ? -1.0f : distSq });
+	}
+
+	// 距離順でソート
+	std::sort(entries.begin(), entries.end(),
+		[](const Entry& a, const Entry& b) { return a.sortKey < b.sortKey; });
+
+	//============================================================
+	// ② 近い順に経路探索
+	//============================================================
+
+	float bestUtility = 0.0f;
+
+	int reached = 0;
+
+	for (const auto& e : entries)
+	{
+		if (reached >= kMaxPathCandidates) break;
 
 		float pathDistance = 0.0f;
-		if (!CalculatePathDistance(item->GetPos(), pathDistance))
-		{
-			continue; // 到達不能は除外
-		}
 
-		//========================================================
-		// このアイテムを拾う価値
-		//========================================================
-
-		const float utility = EvaluateSearchItemCandidate(item, pathDistance);
-
-		if (utility <= bestUtility)
+		// パスが作れるか
+		if (!CalculatePathDistance(e.item->GetPos(), pathDistance))
 		{
 			continue;
 		}
 
+		++reached;
+
+		// Utillity評価
+		const float utility = EvaluateSearchItemCandidate(e.item, pathDistance);
+
+		if (utility <= bestUtility) continue;
+
 		bestUtility = utility;
-
-		outCandidate.item = item;
-
+		outCandidate.item = e.item;
 		outCandidate.utility = utility;
 	}
 
@@ -1363,41 +1389,52 @@ bool Neighbor::FindBestPrankCandidate(PrankCandidate& outCandidate)
 
 	m_debugInfo.prankCandidateLog.clear();
 
-	//============================================================
-	// Scene Object
-	//============================================================
-
 	const auto& objList = SceneManager::Instance().GetObjList();
-
-	//============================================================
-	// Search Range
-	//============================================================
 
 	const float searchRadius = kPrankSearchRadius * m_sceneScale;
 
 	const float searchDistanceSq = searchRadius * searchRadius;
 
-	//============================================================
-	// 現在のInventory
-	//============================================================
-
 	const auto& items = m_inventory.GetItems();
 
-	float bestUtility = 0.0f;
-	int bestLogIndex = -1;
+	//============================================================
+	// すべてのInteractiveObjectを配列に格納
+	//============================================================
+
+	std::vector<std::shared_ptr<InteractiveObject>> targets;
+
+	for (const auto& obj : objList)
+	{
+		if (!obj) continue;
+
+		if (auto t = std::dynamic_pointer_cast<InteractiveObject>(obj))
+		{
+			targets.push_back(std::move(t));
+		}
+	}
 
 	//============================================================
-	// Inventory全スロット
+	// ① 使える組み合わせ
 	//============================================================
+
+	// いたずら候補の組み合わせ
+	struct Cand
+	{
+		int inventoryIndex;
+		const ItemData* itemData;
+		std::shared_ptr<InteractiveObject> target;
+		float distSq;
+	};
+
+	std::vector<Cand> cands;
+
+	static const ItemData kEmpty;
 
 	for (int inventoryIndex = -1; inventoryIndex < Inventory::MaxItem; ++inventoryIndex)
 	{
 		const bool bare = (inventoryIndex < 0);
 
-		static const ItemData kEmpty;
 		const ItemData* itemData = &kEmpty;
-
-		std::string itemPath = "(bare hands)";
 
 		if (!bare)
 		{
@@ -1408,156 +1445,121 @@ bool Neighbor::FindBestPrankCandidate(PrankCandidate& outCandidate)
 			itemData = ItemData::Get(inventoryItem.itemPath);
 
 			if (!itemData || !itemData->HasPrankUse()) continue;
-
-			itemPath = inventoryItem.itemPath;
 		}
 
-		//========================================================
-		// InteractiveObject全検索
-		//========================================================
-
-		for (const auto& obj : objList)
+		for (const auto& target : targets)
 		{
-			if (!obj)
-			{
-				continue;
-			}
-
-			const auto target = std::dynamic_pointer_cast<InteractiveObject>(obj);
-
-			if (!target)
-			{
-				continue;
-			}
-
-			//====================================================
-			// Debug Log
-			//====================================================
-
-			DebugInfo::PrankLog log;
-			log.itemPath = itemPath;
-			log.targetName = target->GetName();
-			log.utility = 0.0f;
-			log.canNPCUse = false;
-			log.selected = false;
-
-			//====================================================
-			// このItemでいたずら可能か
-			//====================================================
-
+			// 素手で使えるか
 			const bool canNPCUse = bare
 				? target->CanNPCUseBare(GetName())
 				: target->CanNPCUse(*itemData, GetName());
 
-			log.canNPCUse = canNPCUse;
-
-			if (!canNPCUse)
+			if (!canNPCUse || !target->CanBeTargetedBy(this))
 			{
-				m_debugInfo.prankCandidateLog.push_back(log);
 				continue;
 			}
-
-			if (!target->CanBeTargetedBy(this))
-			{
-				m_debugInfo.prankCandidateLog.push_back(log);
-				continue;
-			}
-
-			//====================================================
-			// 距離
-			//====================================================
 
 			Math::Vector3 diff = target->GetPos() - m_pos;
-
 			diff.y = 0.0f;
 
-			// 対象は除外しない
 			const bool isCurrentTarget = (m_state == State::Prank && m_wpPrankTarget.lock() == target);
 
-			if (!isCurrentTarget && diff.LengthSquared() > searchDistanceSq)
-			{
-				m_debugInfo.prankCandidateLog.push_back(log);
-				continue;
-			}
+			const float distSq = diff.LengthSquared();
 
-			//============================================================
-			// アプローチ地点を求める（取れなければ候補から除外）
-			//============================================================
-
-			Math::Vector3 approachPos = Math::Vector3::Zero;
-
-			if (!FindPrankApproachPos(target->GetPos(), approachPos))
-			{
-				m_debugInfo.prankCandidateLog.push_back(log);
-				continue;
-			}
-
-			float pathDistance = 0.0f;
-
-			const bool hasPath = CalculatePathDistance(approachPos, pathDistance);
-
-			//============================================================
-			// 到達不能なら候補から除外
-			//============================================================
-
-			if (!hasPath)
-			{
-				m_debugInfo.prankCandidateLog.push_back(log);
-				continue;
-			}
-
-			//====================================================
-			// Candidate Utility
-			//====================================================
-
-			float utility = EvaluatePrankCandidate(target, *itemData, pathDistance);
-
-			utility += KdRandom::GetFloat(0.0f, 5.0f);
-
-			log.utility = utility;
-
-			m_debugInfo.prankCandidateLog.push_back(log);
-
-			//====================================================
-			// より高いUtilityなら更新
-			//====================================================
-
-			if (utility <= bestUtility)
+			if (!isCurrentTarget && distSq > searchDistanceSq)
 			{
 				continue;
 			}
 
-			bestUtility = utility;
-
-			bestLogIndex = static_cast<int>(m_debugInfo.prankCandidateLog.size()) - 1;
-
-			outCandidate.target = target;
-
-			outCandidate.inventoryIndex = inventoryIndex;
-
-			outCandidate.hasPath = hasPath;
-
-			outCandidate.pathDistance = pathDistance;
-
-			outCandidate.approachPos = approachPos;
-
-			outCandidate.utility = utility;
+			cands.push_back({ inventoryIndex, itemData, target, isCurrentTarget ? -1.0f : distSq });
 		}
 	}
 
-	//====================================================
-	// 一番Utilityが高かった候補にだけselectedフラグを立て直す
-	//====================================================
+	//============================================================
+	// ② 対象を近い順に調べる
+	//============================================================
 
-	if (bestLogIndex >= 0)
+	// 経路情報
+	struct PathInfo
 	{
-		m_debugInfo.prankCandidateLog[bestLogIndex].selected = true;
+		bool valid = false;
+		Math::Vector3 approachPos = Math::Vector3::Zero;
+		float distance = 0.0f;
+	};
+
+	// 経路情報のキャッシュ
+	std::unordered_map<const InteractiveObject*, PathInfo> pathCache;
+
+	std::vector<std::pair<float, std::shared_ptr<InteractiveObject>>> uniq;
+	{
+		// 重複を削除するために
+		std::unordered_set<const InteractiveObject*> seen;
+
+		for (const auto& c : cands)
+		{
+			// 重複を削除
+			if (seen.insert(c.target.get()).second)
+			{
+				// 距離と対象をニコイチで格納
+				uniq.emplace_back(c.distSq, c.target);
+			}
+		}
 	}
 
-	m_debugInfo.bestPrankTarget =
-		outCandidate.target
-		? outCandidate.target->GetName()
-		: "None";
+	// 近い順にソート
+	std::sort(uniq.begin(), uniq.end(),
+		[](const auto& a, const auto& b) { return a.first < b.first; });
+
+	int reached = 0;
+
+	for (const auto& u : uniq)
+	{
+		if (reached >= kMaxPathCandidates) break;
+
+		PathInfo info;
+
+		if (FindPrankApproachPos(u.second->GetPos(), info.approachPos))
+		{
+			info.valid = CalculatePathDistance(info.approachPos, info.distance);
+		}
+
+		// 経路情報をキャッシュ
+		pathCache[u.second.get()] = info;
+
+		if (info.valid) ++reached;
+	}
+
+	//============================================================
+	// ③ 元の順序で Utility を評価
+	//============================================================
+
+	float bestUtility = 0.0f;
+
+
+	for (const auto& c : cands)
+	{
+		const auto it = pathCache.find(c.target.get());
+		if (it == pathCache.end() || !it->second.valid) continue;
+
+		const PathInfo& info = it->second;
+
+		// Utillity評価
+		float utility = EvaluatePrankCandidate(c.target, *c.itemData, info.distance);
+
+		// 多少ばらつかせる
+		utility += KdRandom::GetFloat(0.0f, 5.0f);
+
+		if (utility <= bestUtility) continue;
+
+		bestUtility = utility;
+
+		outCandidate.target = c.target;
+		outCandidate.inventoryIndex = c.inventoryIndex;
+		outCandidate.hasPath = true;
+		outCandidate.pathDistance = info.distance;
+		outCandidate.approachPos = info.approachPos;
+		outCandidate.utility = utility;
+	}
 
 	return outCandidate.target != nullptr;
 }
@@ -1670,9 +1672,45 @@ void Neighbor::StartPrankCooldown()
 
 void Neighbor::DropUselessItems()
 {
-	const auto objects = SceneManager::Instance().FindObjects<InteractiveObject>();
-
 	const auto& items = m_inventory.GetItems();
+
+	//============================================================
+	// 所持品変更か、時間で判定する
+	//============================================================
+
+	m_dropCheckTimer += 1.0f / 60.0f;
+
+	bool changed = false;
+
+	for (int i = 0; i < Inventory::MaxItem; ++i)
+	{
+		if (items[i].itemPath != m_lastCheckedItems[i])
+		{
+			changed = true;
+			break;
+		}
+	}
+
+	if (!changed && m_dropCheckTimer < kDropCheckInterval) return;
+
+	m_dropCheckTimer = 0.0f;
+
+	//============================================================
+	// 空なら何もしない
+	//============================================================
+
+	if (m_inventory.IsEmpty())
+	{
+		for (auto& p : m_lastCheckedItems) p.clear();
+		return;
+	}
+
+	//============================================================
+	// 探す
+	//============================================================
+
+	std::vector<std::shared_ptr<InteractiveObject>> objects;
+	bool built = false;
 
 	for (int i = 0; i < Inventory::MaxItem; ++i)
 	{
@@ -1680,6 +1718,18 @@ void Neighbor::DropUselessItems()
 
 		const ItemData* data = ItemData::Get(items[i].itemPath);
 		if (!data) continue;
+
+		if (!built)
+		{
+			for (const auto& obj : SceneManager::Instance().GetObjList())
+			{
+				if (const auto io = std::dynamic_pointer_cast<InteractiveObject>(obj))
+				{
+					objects.push_back(io);
+				}
+			}
+			built = true;
+		}
 
 		bool useful = false;
 
@@ -1702,6 +1752,12 @@ void Neighbor::DropUselessItems()
 		{
 			SelectInventory(-1);
 		}
+	}
+
+	// 処理後の所持品を記録
+	for (int i = 0; i < Inventory::MaxItem; ++i)
+	{
+		m_lastCheckedItems[i] = items[i].itemPath;
 	}
 }
 

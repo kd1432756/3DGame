@@ -192,7 +192,8 @@ void DayCycle::UpdateLighting()
 	}
 	else
 	{
-		// 18:00 ～ 19:30 : 夕方 → 夜（19:30以降は夜のまま）
+		// 18:00 ～ 19:30 : 夕方 → 夜
+		// 19:30以降は夜のまま
 		float t = (m_currentTime - eveningEndTime) / (nightFullTime - eveningEndTime);
 		t = std::clamp(t, 0.0f, 1.0f);
 

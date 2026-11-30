@@ -19,7 +19,7 @@ void Car::Init()
 		6.0f,
 		200,
 		"Car Punctured!",
-		"Car was Punctured!",
+		"Car has been Punctured!",
 		"Asset/Models/Props/Car/CarPanctured.gltf"
 		});
 

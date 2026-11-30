@@ -29,9 +29,9 @@ const char* ScoreManager::RankToString(Rank rank)
 {
 	switch (rank)
 	{
-	case Rank::S: return "S";
-	case Rank::A: return "A";
-	case Rank::B: return "B";
-	default:      return "C";
+	case Rank::S: return " S";
+	case Rank::A: return " A";
+	case Rank::B: return " B";
+	default:      return " C";
 	}
 }

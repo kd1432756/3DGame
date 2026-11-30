@@ -9831,7 +9831,6 @@
                 1.0
             ],
             "DisplayName": "Emma",
-            "HouseTag": 1,
             "Name": "Neighbor_1",
             "NeighborModelPath": "Asset\\Models\\Character\\Neighbor\\Neighbor_3.gltf",
             "Position": [
@@ -9883,7 +9882,6 @@
                 1.0
             ],
             "DisplayName": "Toby",
-            "HouseTag": 2,
             "Name": "Neighbor_2",
             "NeighborModelPath": "Asset\\Models\\Character\\Neighbor\\Crypto_Bro.gltf",
             "Position": [
@@ -9910,7 +9908,6 @@
                 1.0
             ],
             "DisplayName": "Mike",
-            "HouseTag": 3,
             "Name": "Neighbor_3",
             "NeighborModelPath": "Asset\\Models\\Character\\Neighbor\\Neighbor_2.gltf",
             "Position": [
@@ -21346,7 +21343,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/WoodFence/WoodFence_Repaired.gltf",
             "Name": "WoodenFence",
-            "Owner": "Player",
             "Position": [
                 14.0,
                 0.5,
@@ -21373,7 +21369,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/WoodFence/WoodFence_Repaired.gltf",
             "Name": "WoodenFence_1",
-            "Owner": "Player",
             "Position": [
                 -14.0,
                 0.5,
@@ -21426,7 +21421,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Car/Car.gltf",
             "Name": "Car",
-            "Owner": "Player",
             "Position": [
                 -1.7999999523162842,
                 0.800000011920929,
@@ -21453,7 +21447,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Faucet/Faucet.gltf",
             "Name": "Faucet",
-            "Owner": "Player",
             "Position": [
                 -0.14000000059604645,
                 1.399999976158142,
@@ -21480,7 +21473,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/PaintCan/PaintCan.gltf",
             "Name": "PaintCan",
-            "Owner": "Player",
             "Position": [
                 6.5,
                 0.5,
@@ -21507,7 +21499,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower",
-            "Owner": "Player",
             "Position": [
                 -6.0,
                 0.6000000238418579,
@@ -21534,7 +21525,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower_1",
-            "Owner": "Player",
             "Position": [
                 -7.0,
                 0.6000000238418579,
@@ -21561,7 +21551,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower_2",
-            "Owner": "Player",
             "Position": [
                 -8.0,
                 0.6000000238418579,
@@ -24858,7 +24847,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower_3",
-            "Owner": "Player",
             "Position": [
                 12.0,
                 0.6000001430511475,
@@ -24885,7 +24873,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower_4",
-            "Owner": "Player",
             "Position": [
                 12.0,
                 0.6000001430511475,
@@ -32037,7 +32024,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/House/Window.gltf",
             "Name": "Window",
-            "Owner": "Player",
             "Position": [
                 -8.168000221252441,
                 1.899999976158142,
@@ -32064,7 +32050,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/House/Window.gltf",
             "Name": "Window_1",
-            "Owner": "Player",
             "Position": [
                 -9.680000305175781,
                 1.899999976158142,
@@ -32091,7 +32076,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/House/Window.gltf",
             "Name": "Window_2",
-            "Owner": "Player",
             "Position": [
                 -8.168000221252441,
                 1.899999976158142,
@@ -32118,7 +32102,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/House/Window.gltf",
             "Name": "Window_3",
-            "Owner": "Player",
             "Position": [
                 -1.7680000066757202,
                 1.899999976158142,
@@ -51355,7 +51338,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/WoodFence/WoodFence_Repaired.gltf",
             "Name": "WoodenFence_2",
-            "Owner": "Neighbor_1",
             "Position": [
                 60.0,
                 0.5,
@@ -51382,7 +51364,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/WoodFence/WoodFence_Repaired.gltf",
             "Name": "WoodenFence_3",
-            "Owner": "Neighbor_1",
             "Position": [
                 64.0,
                 0.5,
@@ -51409,7 +51390,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Car/Car.gltf",
             "Name": "Car_0",
-            "Owner": "Neighbor_1",
             "Position": [
                 56.0,
                 0.800000011920929,
@@ -51436,7 +51416,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Faucet/Faucet.gltf",
             "Name": "Faucet_0",
-            "Owner": "Neighbor_1",
             "Position": [
                 63.79999923706055,
                 1.399999976158142,
@@ -51463,7 +51442,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/PaintCan/PaintCan.gltf",
             "Name": "PaintCan_0",
-            "Owner": "Neighbor_1",
             "Position": [
                 62.0,
                 0.5,
@@ -51490,7 +51468,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower_5",
-            "Owner": "Neighbor_1",
             "Position": [
                 48.5,
                 0.6000000238418579,
@@ -51517,7 +51494,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower_6",
-            "Owner": "Neighbor_1",
             "Position": [
                 48.5,
                 0.6000000238418579,
@@ -51544,7 +51520,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower_7",
-            "Owner": "Neighbor_1",
             "Position": [
                 48.5,
                 0.6000000238418579,
@@ -51571,7 +51546,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower_8",
-            "Owner": "Neighbor_1",
             "Position": [
                 54.5,
                 0.6000001430511475,
@@ -51598,7 +51572,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower_9",
-            "Owner": "Neighbor_1",
             "Position": [
                 55.5,
                 0.6000001430511475,
@@ -51625,7 +51598,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/House/Window.gltf",
             "Name": "Window_4",
-            "Owner": "Neighbor_1",
             "Position": [
                 55.64799880981445,
                 1.899999976158142,
@@ -51652,7 +51624,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/House/Window.gltf",
             "Name": "Window_5",
-            "Owner": "Neighbor_1",
             "Position": [
                 60.35900115966797,
                 1.899999976158142,
@@ -51679,7 +51650,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/House/Window.gltf",
             "Name": "Window_6",
-            "Owner": "Neighbor_1",
             "Position": [
                 65.07099914550781,
                 1.899999976158142,
@@ -51706,7 +51676,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/House/Window.gltf",
             "Name": "Window_7",
-            "Owner": "Neighbor_1",
             "Position": [
                 65.07099914550781,
                 1.899999976158142,
@@ -51733,7 +51702,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/WoodFence/WoodFence_Repaired.gltf",
             "Name": "WoodenFence_4",
-            "Owner": "Neighbor_2",
             "Position": [
                 -14.0,
                 0.5,
@@ -51760,7 +51728,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/WoodFence/WoodFence_Repaired.gltf",
             "Name": "WoodenFence_5",
-            "Owner": "Neighbor_2",
             "Position": [
                 14.0,
                 0.5,
@@ -51787,7 +51754,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Car/Car.gltf",
             "Name": "Car_1",
-            "Owner": "Neighbor_2",
             "Position": [
                 1.7999999523162842,
                 0.800000011920929,
@@ -51814,7 +51780,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Faucet/Faucet.gltf",
             "Name": "Faucet_1",
-            "Owner": "Neighbor_2",
             "Position": [
                 0.14000000059604645,
                 1.399999976158142,
@@ -51841,7 +51806,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/PaintCan/PaintCan.gltf",
             "Name": "PaintCan_1",
-            "Owner": "Neighbor_2",
             "Position": [
                 -6.5,
                 0.5,
@@ -51868,7 +51832,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower_10",
-            "Owner": "Neighbor_2",
             "Position": [
                 6.0,
                 0.6000000238418579,
@@ -51895,7 +51858,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower_11",
-            "Owner": "Neighbor_2",
             "Position": [
                 7.0,
                 0.6000000238418579,
@@ -51922,7 +51884,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower_12",
-            "Owner": "Neighbor_2",
             "Position": [
                 8.0,
                 0.6000000238418579,
@@ -51949,7 +51910,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower_13",
-            "Owner": "Neighbor_2",
             "Position": [
                 -12.0,
                 0.6000001430511475,
@@ -51976,7 +51936,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower_14",
-            "Owner": "Neighbor_2",
             "Position": [
                 -12.0,
                 0.6000001430511475,
@@ -52003,7 +51962,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/House/Window.gltf",
             "Name": "Window_8",
-            "Owner": "Neighbor_2",
             "Position": [
                 8.168000221252441,
                 1.899999976158142,
@@ -52030,7 +51988,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/House/Window.gltf",
             "Name": "Window_9",
-            "Owner": "Neighbor_2",
             "Position": [
                 9.680000305175781,
                 1.899999976158142,
@@ -52057,7 +52014,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/House/Window.gltf",
             "Name": "Window_10",
-            "Owner": "Neighbor_2",
             "Position": [
                 8.168000221252441,
                 1.899999976158142,
@@ -52084,7 +52040,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/House/Window.gltf",
             "Name": "Window_11",
-            "Owner": "Neighbor_2",
             "Position": [
                 1.7680000066757202,
                 1.899999976158142,
@@ -52111,7 +52066,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/WoodFence/WoodFence_Repaired.gltf",
             "Name": "WoodenFence_6",
-            "Owner": "Neighbor_3",
             "Position": [
                 -60.0,
                 0.5,
@@ -52138,7 +52092,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/WoodFence/WoodFence_Repaired.gltf",
             "Name": "WoodenFence_7",
-            "Owner": "Neighbor_3",
             "Position": [
                 -64.0,
                 0.5,
@@ -52165,7 +52118,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Car/Car.gltf",
             "Name": "Car_2",
-            "Owner": "Neighbor_3",
             "Position": [
                 -56.0,
                 0.800000011920929,
@@ -52192,7 +52144,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Faucet/Faucet.gltf",
             "Name": "Faucet_2",
-            "Owner": "Neighbor_3",
             "Position": [
                 -63.79999923706055,
                 1.399999976158142,
@@ -52219,7 +52170,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/PaintCan/PaintCan.gltf",
             "Name": "PaintCan_2",
-            "Owner": "Neighbor_3",
             "Position": [
                 -62.0,
                 0.5,
@@ -52246,7 +52196,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower_15",
-            "Owner": "Neighbor_3",
             "Position": [
                 -48.5,
                 0.6000000238418579,
@@ -52273,7 +52222,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower_16",
-            "Owner": "Neighbor_3",
             "Position": [
                 -48.5,
                 0.6000000238418579,
@@ -52300,7 +52248,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower_17",
-            "Owner": "Neighbor_3",
             "Position": [
                 -48.5,
                 0.6000000238418579,
@@ -52327,7 +52274,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower_18",
-            "Owner": "Neighbor_3",
             "Position": [
                 -54.5,
                 0.6000001430511475,
@@ -52354,7 +52300,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/Flower/Flower.gltf",
             "Name": "Flower_19",
-            "Owner": "Neighbor_3",
             "Position": [
                 -55.5,
                 0.6000001430511475,
@@ -52381,7 +52326,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/House/Window.gltf",
             "Name": "Window_12",
-            "Owner": "Neighbor_3",
             "Position": [
                 -55.64799880981445,
                 1.899999976158142,
@@ -52408,7 +52352,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/House/Window.gltf",
             "Name": "Window_13",
-            "Owner": "Neighbor_3",
             "Position": [
                 -60.35900115966797,
                 1.899999976158142,
@@ -52435,7 +52378,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/House/Window.gltf",
             "Name": "Window_14",
-            "Owner": "Neighbor_3",
             "Position": [
                 -65.07099914550781,
                 1.899999976158142,
@@ -52462,7 +52404,6 @@
             "IsGround": false,
             "ModelPath": "Asset/Models/Props/House/Window.gltf",
             "Name": "Window_15",
-            "Owner": "Neighbor_3",
             "Position": [
                 -65.07099914550781,
                 1.899999976158142,
@@ -57980,6 +57921,58 @@
                 0.10000000149011612
             ],
             "Type": "Item"
+        },
+        {
+            "Color": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "IsGround": false,
+            "ModelPath": "Asset\\Models\\Props\\Table\\Table.gltf",
+            "Name": "Table_0",
+            "Position": [
+                12.5,
+                0.39999914169311523,
+                -22.0
+            ],
+            "Rotation": [
+                0.0,
+                180.0,
+                0.0
+            ],
+            "Scale": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "Type": "StaticMeshObject"
+        },
+        {
+            "Color": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "IsGround": false,
+            "ModelPath": "Asset\\Models\\Props\\ToolBox\\ToolBox.gltf",
+            "Name": "ToolBox_0",
+            "Position": [
+                11.250404357910156,
+                1.4427392482757568,
+                -22.25
+            ],
+            "Rotation": [
+                -0.0,
+                0.0,
+                -0.0
+            ],
+            "Scale": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "Type": "StaticMeshObject"
         }
     ]
 }

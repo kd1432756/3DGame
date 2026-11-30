@@ -53,7 +53,7 @@ void PaintCan::OnAction(const InteractiveAction& action, const std::shared_ptr<P
 		if (auto se = KdAudioManager::Instance().Play3D("Asset/Sound/Intaract/splash.wav", m_pos))
 		{
 			se->SetVolume(0.4f);
-			se->SetCurveDistanceScaler(SceneManager::Instance().GetSceneScale());   // 足音と同様、スケールに合わせる
+			se->SetCurveDistanceScaler(SceneManager::Instance().GetSceneScale());
 		}
 	}
 	else if (m_state == InteractiveState::Normal)

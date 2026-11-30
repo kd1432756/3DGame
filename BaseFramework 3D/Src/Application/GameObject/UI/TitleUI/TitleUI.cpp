@@ -7,11 +7,16 @@ void TitleUI::Init()
 {
 	MenuUI::Init();
 
-	m_titleLogoTex = LoadTexture("Asset/Textures/Title_Logo.png");
+	for (int i = 0; i < kTitleCharCount; ++i)
+	{
+		char path[128];
+		snprintf(path, sizeof(path), "Asset/Textures/Title/title_%02d.png", i);
+		m_titleCharTex[i] = LoadTexture(path);
+	}
 
-	m_buttons[BtnStart] = { Math::Vector2{ 0.0f,  -80.0f }, Math::Vector2{ 420.0f, 80.0f }, "Play Game",  FontID::FutureNormal64 };
-	m_buttons[BtnHowTo] = { Math::Vector2{ 0.0f, -180.0f }, Math::Vector2{ 480.0f, 60.0f }, "How To Play", FontID::FutureNormal64 };
-	m_buttons[BtnExit] = { Math::Vector2{ 0.0f, -280.0f }, Math::Vector2{ 400.0f, 60.0f }, "Quit Game",   FontID::FutureNormal64 };
+	m_buttons[BtnStart] = { Math::Vector2{ 0.0f,  -80.0f }, Math::Vector2{ 190.0f, 50.0f }, " Play",  FontID::FutureNormal64 };
+	m_buttons[BtnHowTo] = { Math::Vector2{ 0.0f, -180.0f }, Math::Vector2{ 270.0f, 50.0f }, " How To", FontID::FutureNormal64 };
+	m_buttons[BtnExit] = { Math::Vector2{ 0.0f, -280.0f }, Math::Vector2{ 160.0f, 50.0f }, " Quit",   FontID::FutureNormal64 };
 
 	auto load = [](const char* name)
 		{
@@ -56,8 +61,7 @@ void TitleUI::Update()
 		return;
 	}
 
-	m_animTime += 0.05f;
-	m_scaleOffset = sinf(m_animTime * 0.5f) * 5.0f;
+	m_animTime += 0.1f;
 
 	UpdateMouse();
 
@@ -103,20 +107,60 @@ void TitleUI::DrawSprite()
 {
 	auto& sprite = KdShaderManager::Instance().m_spriteShader;
 
-	// ロゴ
-	const Math::Vector2 titlePos = { 0, 160 };
-	const Math::Vector2 logoTexSize = { 1534, 1024 };
-	const float logoScale = 0.35f * (1 + m_scaleOffset * 0.005f);
-	const Math::Vector2 logoSize = logoTexSize * logoScale;
+	float waveRate = (m_animTime - kWaveStartTime) / kWaveRampTime;
+	waveRate = std::clamp(waveRate, 0.0f, 1.0f);
 
-	sprite.DrawTex(
-		m_titleLogoTex,
-		titlePos.x, titlePos.y,
-		logoSize.x, logoSize.y,
-		nullptr, &kWhiteColor, Math::Vector2{ 0.5f, 0.5f });
+	// タイトル文字描画
+	auto drawChar = [&](int i) {
+			const float s = sinf(m_animTime * kWaveSpeed - i * kWavePhaseStep) * 0.5f + 0.5f;
+			const float wave = s * kWaveAmplitude * waveRate;
+
+			sprite.DrawTex(
+				m_titleCharTex[i],
+				kTitlePos.x, kTitlePos.y + wave,
+				kTitleSize.x, kTitleSize.y,
+				nullptr, nullptr, Math::Vector2{ 0.5f, 0.5f });
+	};
+
+	// 後から判定
+	auto isLate = [](int i) {
+			for (int late : kLateDrawIdx)
+			{
+				if (i == late) return true;
+			}
+			return false;
+	};
+
+	for (int i = 0; i < kTitleCharCount; ++i)
+	{
+		if (!isLate(i)) drawChar(i);
+	}
+
+	for (int late : kLateDrawIdx)
+	{
+		drawChar(late);
+	}
 
 	// ボタン
 	DrawButtons(m_buttons);
+
+	// ライン
+	for (int i = 0; i < BtnMax; ++i)
+	{
+		const auto& b = m_buttons[i];
+
+		const float width = b.size.x * (b.hover ? 1.15f : 1.0f);
+		const Math::Color color = b.hover
+			? Math::Color{ 1.0f, 0.55f, 0.1f, 1.0f }
+		: Math::Color{ 1.0f, 1.0f, 1.0f, 0.5f };
+
+		sprite.DrawBox(
+			b.pos.x,
+			b.pos.y - 40.0f,
+			width * 0.5f,
+			1.5f,
+			&color);
+	}
 
 	if (m_showHowTo)
 	{
