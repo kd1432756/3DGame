@@ -165,6 +165,11 @@ public:
 		return m_isHindering;
 	}
 
+	// チュートリアル用
+	int GetRepairCount() const { return m_repairCount; }
+	int GetReportCount() const { return m_reportCount; }
+	void ResetReportCooldown() { m_reportTimer = 0.0f; }
+
 protected:
 
 	void UpdateAnimation() override;
@@ -231,7 +236,7 @@ private:
 		{
 		case SkillResult::Perfect: return 0.5f;	// 半分に短縮
 		case SkillResult::Good:    return 1.0f;	// 通常
-		case SkillResult::Miss:    return 1.5f;	// 延長(無防備な時間が増える)
+		case SkillResult::Miss:    return 1.5f;	// 延長
 		default:                   return 1.0f;
 		}
 	}
@@ -271,7 +276,7 @@ private:
 
 	bool m_isHinderCamReturning = false;   // TPS → FPS に戻している最中
 
-	// ===== 放置ペナルティ =====
+	// 放置ペナルティ
 	struct NeglectedEntry
 	{
 		std::weak_ptr<InteractiveObject> obj;
@@ -303,7 +308,7 @@ private:
 	int m_hinderMashCount = 0;	// 今回の妨害での連打回数
 	static constexpr float kHinderRange = 2.0f;    // 妨害可能距離
 
-	static constexpr float kHinderCooldown = 5.0f;    // 妨害後のクールダウン（調整用）
+	static constexpr float kHinderCooldown = 5.0f;    // 妨害後のクールダウン
 	float m_hinderCooldownTimer = 0.0f;
 
 	// 届
@@ -313,4 +318,8 @@ private:
 	static constexpr int   kBonusMaxCount = 5;
 	static constexpr float kBonusExtend = 20.0f;
 	static constexpr float kBonusMaxTime = 60.0f;
+
+	// チュートリアル用
+	int m_repairCount = 0;
+	int m_reportCount = 0;
 };

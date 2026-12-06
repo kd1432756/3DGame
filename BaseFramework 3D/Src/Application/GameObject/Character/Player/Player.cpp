@@ -35,42 +35,48 @@ void Player::Init()
 {
 	CharacterBase::Init();
 
+	// Name
 	SetName("Player");
 
 	SetDisplayName("You");
 
 	m_spModel->SetModelData("Asset/Models/Character/Player/Player.gltf");
 
+	// Animation
 	m_spAnimator = std::make_shared<KdAnimator>();
 	m_currentAnimName = "Armature|Idle";
 	m_spAnimator->SetAnimation(m_spModel->GetAnimation(m_currentAnimName));
 
 	UpdateAnimation();
 
+	// Collider
 	m_pCollider = std::make_unique<KdCollider>();
 	m_pCollider->RegisterCollisionShape(
 		"Editor",
 		m_spModel,
 		KdCollider::TypeEditor);
 
+	// EmoteIcon
 	InitEmoteIcon();
-
-	m_pDebugWire = std::make_unique<KdDebugWireFrame>();
 }
 
 void Player::Update()
 {
+	// 自分の位置
 	FootstepSystem::Instance().SetListenerPos(m_pos);
 
+	// スコア処理
 	UpdateRepairBonus();
 	UpdateNeglect();
 
+	// 連行
 	if (m_isArrested)
 	{
 		UpdateArrested();
 		return;
 	}
 
+	// 妨害
 	if (m_isHinderCamReturning)
 	{
 		UpdateHinderCamera();
@@ -91,9 +97,11 @@ void Player::Update()
 		return;
 	}
 
+	// 移動
 	Move();
 	ApplyGravity();
 
+	// 行動
 	if (!m_isRestrained)
 	{
 		UpdateInventorySelect();
@@ -104,15 +112,19 @@ void Player::Update()
 		TryDropItem();
 	}
 
+	// 通報
 	UpdateReport();
 
+	// 行列更新
 	UpdateWorldMatrix();
 }
 
 void Player::PostUpdate()
 {
+	// アニメーション
 	UpdateAnimation();
 
+	// 手持ちアイテム
 	UpdateHandItem();
 }
 
@@ -147,6 +159,7 @@ void Player::UpdateAnimation()
 
 void Player::UpdateLocked()
 {
+	// 更新のみ
 	m_isMoving = false;
 	ApplyGravity();
 	UpdateWorldMatrix();
@@ -160,12 +173,14 @@ void Player::UpdateArrested()
 
 	if (arrestCam)
 	{
+		// 解放処理
 		if (m_isReleasing)
 		{
 			arrestCam->StartPushIn();
 			m_isReleasing = false;
 		}
 
+		// 戻す
 		if (arrestCam->IsTransitionFinished())
 		{
 			RestoreFpsCamera(arrestCam);
@@ -175,6 +190,7 @@ void Player::UpdateArrested()
 	}
 	else
 	{
+		// 連行カメラ
 		RestoreFpsCamera(arrestCam);
 
 		m_isArrested = false;
@@ -214,6 +230,7 @@ void Player::RestoreFpsCamera(const std::shared_ptr<ArrestCamera>& arrestCam)
 {
 	if (!m_fpsCamera || !arrestCam) return;
 
+	// 角度を引き継ぐ
 	m_fpsCamera->SetDegAng(arrestCam->GetDegAng());
 	CameraManager::Instance().SetCamera(m_fpsCamera);
 	SetCamera(m_fpsCamera);
@@ -284,10 +301,12 @@ void Player::UpdateReport()
 	}
 	else if (!m_isReportKeyPressed)
 	{
+		// 通報処理
 		m_isReportKeyPressed = true;
 		if (TryReport())
 		{
 			m_reportTimer = kReportCooldown;
+			m_reportCount++;
 		}
 	}
 }
@@ -302,10 +321,6 @@ bool Player::IsVisibleFromCamera(
 	{
 		return false;
 	}
-
-	//============================================================
-	// ① 画面内か
-	//============================================================
 
 	Math::Vector3 screen;
 
@@ -327,10 +342,7 @@ bool Player::IsVisibleFromCamera(
 		return false;
 	}
 
-	//============================================================
-	// ② Rayで遮られていないか
-	//============================================================
-
+	// レイで遮られていないか
 	const Math::Vector3 camPos = camera->GetMatrix().Translation();
 
 	Math::Vector3 dir = targetPos - camPos;
@@ -357,7 +369,6 @@ bool Player::IsVisibleFromCamera(
 		if (!obj) continue;
 
 		if (obj.get() == this) continue;
-		// 判定対象はのぞく
 		if (obj.get() == ignore) continue;
 
 		std::list<KdCollider::CollisionResult> hits;
@@ -368,6 +379,7 @@ bool Player::IsVisibleFromCamera(
 		}
 	}
 
+	// 見える
 	return true;
 }
 
@@ -382,7 +394,7 @@ bool Player::FindReportPos(Math::Vector3& outPos) const
 
 	const Math::Vector3 camPos = camera->GetMatrix().Translation();
 
-	// ① 見えている「いたずら中のNPC」のうち、一番近いもの
+	// ①見えているいたずら中のNPCのうち、一番近いもの
 	float nearestSq = std::numeric_limits<float>::max();
 	bool found = false;
 
@@ -419,7 +431,7 @@ bool Player::FindReportPos(Math::Vector3& outPos) const
 		return true;
 	}
 
-	// ② 見えている「最近NPCにいたずらされた物」のうち、一番新しいもの
+	// ② 見えている最近NPCにいたずらされた物のうち、一番新しいもの
 	float best = kReportWindowSeconds;
 
 	for (const auto& obj : SceneManager::Instance().FindObjects<InteractiveObject>())
@@ -492,6 +504,8 @@ bool Player::TryReport() const
 
 	nearest->Dispatch(reportPos);
 
+	nearest->SetTutorialMode(false);
+
 	SpawnFloatingText(
 		"Reported!",
 		{ 530, -210 },
@@ -540,10 +554,10 @@ void Player::UpdateHinder()
 
 	if (GetAsyncKeyState(VK_SPACE) & 0x0001)
 	{
-		// 満タンのときは回復も減衰カウントも進めない
+		// 満タンのときは進めない
 		if (m_hinderRemaining < kHinderBaseTime)
 		{
-			// 連打回数に応じて回復量を減衰させる
+			// 回数に応じて回復量減衰
 			const float extend = kHinderMashExtend * std::pow(kHinderMashDecay, static_cast<float>(m_hinderMashCount));
 
 			m_hinderRemaining = std::min(m_hinderRemaining + extend, kHinderBaseTime);
@@ -617,6 +631,7 @@ void Player::EndHinder(bool restoreCamera, bool applyCooldown)
 		target->SetRestrained(false);
 	}
 
+	// リセット
 	m_wpHinderTarget.reset();
 	m_hinderRemaining = 0.0f;
 	m_hinderMashCount = 0;
@@ -629,6 +644,7 @@ void Player::EndHinder(bool restoreCamera, bool applyCooldown)
 	m_isHindering = false;
 	m_isRestrained = false;
 
+	// カメラを戻す
 	if (restoreCamera)
 	{
 		if (const auto cam = std::dynamic_pointer_cast<ArrestCamera>(m_camera.lock()))
@@ -645,6 +661,7 @@ void Player::BeginHinderCamera()
 
 	ClearFocus();
 
+	// ズームアウトカメラに変更
 	SwitchToArrestCamera();
 }
 
@@ -658,6 +675,7 @@ void Player::UpdateHinderCamera()
 		return;
 	}
 
+	// 繋ぎが終わるまで
 	if (!arrestCam->IsTransitionFinished()) return;
 
 	RestoreFpsCamera(arrestCam);
@@ -667,6 +685,9 @@ void Player::UpdateHinderCamera()
 
 void Player::OnRepairSuccess(int score, const std::string& message)
 {
+	m_repairCount++;
+
+	// スコア獲得
 	AddScore(score);
 
 	SpawnFloatingText(
@@ -685,6 +706,7 @@ void Player::OnObjectDamaged(const std::shared_ptr<InteractiveObject>& obj, cons
 		se->SetVolume(0.1f);
 	}
 
+	// 状態変化
 	AddDamageTarget(obj);
 }
 
@@ -716,6 +738,7 @@ void Player::EquipItem(const std::string& itemPath)
 		return;
 	}
 
+	// アイテム持ち替え
 	m_handItem = std::make_shared<Item>();
 	m_handItem->Init();
 	m_handItem->SetMode(ItemMode::InInventory);
@@ -743,8 +766,10 @@ void Player::SelectInventory(int index)
 		return;
 	}
 
+	// インベントリ選択
 	m_inventory.SelectIndex(index);
 
+	// アイテムを持っていたら、アイテムのモデルを表示
 	const auto item = m_inventory.GetCurrentItem();
 	EquipItem(item ? item->itemPath : "");
 }
@@ -767,6 +792,7 @@ void Player::Move()
 		camRotYMat = m_camera.lock()->GetRotationYMatrix();
 	}
 
+	// WASD移動
 	if (GetAsyncKeyState('W') & 0x8000) { moveDir.z += 1.0f; }
 	if (GetAsyncKeyState('S') & 0x8000) { moveDir.z += -1.0f; }
 	if (GetAsyncKeyState('A') & 0x8000) { moveDir.x += -1.0f; }
@@ -784,6 +810,7 @@ void Player::Move()
 
 	const float radius = WallRadius();
 
+	// 当たり判定
 	CollectWallHits(radius, m_wallBuf);
 	SlideAlongWalls(move, m_wallBuf);
 
@@ -802,6 +829,7 @@ void Player::UpdateRotationByCamera()
 		return;
 	}
 
+	// カメラに追従するように回転
 	m_rot.y = camera->GetDegAng().y + DirectX::XMConvertToDegrees(DirectX::XM_PI);
 }
 
@@ -816,6 +844,7 @@ void Player::UpdateFocusObject()
 		return;
 	}
 
+	// レイ
 	KdCollider::RayInfo ray;
 
 	ray.m_type = KdCollider::TypeInteract;
@@ -830,6 +859,7 @@ void Player::UpdateFocusObject()
 
 	std::shared_ptr<KdGameObject> hitObj;
 
+	// レイ判定
 	for (const auto& obj : SceneManager::Instance().GetObjList())
 	{
 		if (!obj) continue;
@@ -858,6 +888,7 @@ void Player::UpdateFocusObject()
 
 		if (usable)
 		{
+			// 見ている状態
 			usable->SetFocused(true);
 		}
 	}
@@ -887,6 +918,7 @@ void Player::TryInteract()
 		return;
 	}
 
+	// 届ける
 	if (TryDeliver()) return;
 
 	const auto obj = m_focusObject.lock();
@@ -903,6 +935,7 @@ void Player::TryInteract()
 		return;
 	}
 
+	// インタラクト処理
 	interact->Interact(std::dynamic_pointer_cast<Player>(shared_from_this()));
 }
 
@@ -913,6 +946,7 @@ void Player::UpdateInventorySelect()
 		return;
 	}
 
+	// インベントリ選択
 	for (int i = 0; i < Inventory::MaxItem; ++i)
 	{
 		if (GetAsyncKeyState('1' + i) & 0x0001)
@@ -929,6 +963,7 @@ void Player::StartUse()
 		return;
 	}
 
+	// 左クリック
 	if (!(GetAsyncKeyState(VK_LBUTTON) & 0x0001))
 	{
 		return;
@@ -981,6 +1016,7 @@ void Player::UpdateUse()
 
 	const auto obj = m_useObject.lock();
 
+	// オブジェクトが使える状態か
 	if (!obj || !obj->CanUse(std::dynamic_pointer_cast<Player>(shared_from_this())))
 	{
 		CancelUse();
@@ -998,6 +1034,7 @@ void Player::UpdateUse()
 	{
 	case UsePhase::SkillCheck:
 	{
+		// スキルチェック中
 		m_skillCheck->Update();
 
 		if (m_skillCheck->IsFinished())
@@ -1047,6 +1084,7 @@ void Player::UpdateUse()
 	{
 		m_useTimer -= 1 / 60.0f;
 
+		// 使用時間
 		if (m_useTimer <= 0)
 		{
 			const int usedIndex = m_inventory.GetSelectIndex();
@@ -1071,6 +1109,7 @@ void Player::UpdateUse()
 
 void Player::CancelUse()
 {
+	// リセット
 	m_isUsing = false;
 	m_usePhase = UsePhase::None;
 	m_useTimer = 0.0f;
@@ -1122,12 +1161,14 @@ void Player::SwapItem(const std::shared_ptr<Item>& newItem, int index)
 
 void Player::ClearHandItem()
 {
+	// 手盛りアイテムリセット
 	m_inventory.SelectIndex(-1);
 	EquipItem("");
 }
 
 void Player::ConsumeItem(int index)
 {
+	// アイテム消費
 	m_inventory.RemoveItem(index);
 
 	if (m_handItem)
@@ -1158,10 +1199,12 @@ void Player::TryDropItem()
 
 	const auto camera = m_camera.lock();
 
+	// カメラ情報から
 	const std::string path = m_handItem->GetItemPath();
 	const Math::Vector3 pos = camera->GetMatrix().Translation() + Math::Vector3{ 0, -GetScale().y * 0.35f, 0 };
 	const Math::Vector3 dir = camera->GetMatrix().Backward();
 
+	// 落とす
 	ItemManager::Instance().SpawnDropped(path, pos, dir);
 
 	m_inventory.RemoveItem(m_inventory.GetSelectIndex());
@@ -1232,6 +1275,7 @@ bool Player::CanHighlight()
 		return true;
 	}
 
+	//　使用できる状態のみ
 	const auto usable = std::dynamic_pointer_cast<Usable>(obj);
 
 	if (usable)
@@ -1244,6 +1288,7 @@ bool Player::CanHighlight()
 
 void Player::OnArrested(const std::shared_ptr<Police>& police)
 {
+	// 逮捕処理
 	CharacterBase::OnArrested(police);
 
 	const bool wasSuspicious = IsSuspicious();
@@ -1329,11 +1374,13 @@ bool Player::IsSuspicious() const
 		return false;
 	}
 
+	// 壊された直後か
 	return obj->GetSecondsSinceDamaged() <= kSuspicionSeconds;
 }
 
 bool Player::CanDeliver() const
 {
+	// 危険なアイテム
 	if (CountDangerousItems() <= 0) return false;
 
 	const auto point = LocationPointManager::Instance().FindByTag(LocationTag::DeliveryPoint);
@@ -1348,6 +1395,7 @@ bool Player::CanDeliver() const
 
 int Player::DeliverDangerousItems()
 {
+	// 没収数
 	const int n = ConfiscateDangerousItems();
 	if (n <= 0) return 0;
 
@@ -1384,6 +1432,7 @@ bool Player::TryDeliver()
 {
 	if (!CanDeliver()) return false;
 
+	// 届ける
 	DeliverDangerousItems();
 	return true;
 }

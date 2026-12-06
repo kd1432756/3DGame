@@ -119,7 +119,7 @@ void GameStateUI::DrawSprite()
 	{
 	case DisplayState::WaitClick:
 
-		text = "Click to Start";
+		text = " Click to Start";
 		font = FontID::Future48;
 		pos = { 0,-60 };
 
@@ -127,19 +127,20 @@ void GameStateUI::DrawSprite()
 
 	case DisplayState::CountDown:
 
+		// 幅調整
 		text = " " + std::to_string(m_count);
 
 		break;
 
 	case DisplayState::Start:
 
-		text = "START!";
+		text = " START!";
 
 		break;
 
 	case DisplayState::Finish:
 
-		text = "FINISH!";
+		text = " FINISH!";
 
 		break;
 

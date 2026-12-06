@@ -26,46 +26,29 @@ void Neighbor::Init()
 {
 	EnemyBase::Init();
 
-	//============================================================
 	// Model
-	//============================================================
-
 	m_spModel = std::make_shared<KdModelWork>();
 
 	ReloadModel();
 
-	//============================================================
-	// Location Point Manager
-	//============================================================
-
+	// LocationPointManager
 	m_pLocationPointManager = &LocationPointManager::Instance();
 
-	//============================================================
 	// State
-	//============================================================
-
 	ApplyStateSettings();
 
-	//============================================================
-	// Emote Icon
-	//============================================================
-
+	// EmoteIcon
 	InitEmoteIcon();
 
-	//============================================================
-	// Inventory初期化
-	//============================================================
-
+	// Inventory
 	m_inventory.Clear();
 
 	m_currentItemData = ItemData();
 
+	// Cooldown
 	m_prankCooldownTimer = KdRandom::GetFloat(5.0f, 12.0f);
 
-	//============================================================
 	// Utility
-	//============================================================
-	
 	m_utilityUpdateTimer = KdRandom::GetFloat(0.0f, kUtilityUpdateInterval);
 }
 
@@ -128,28 +111,18 @@ void Neighbor::UpdateBehavior()
 {
 	UpdateTimer();
 
-	//============================================================
 	// 不要アイテムを削除
-	//============================================================
-
-	if (m_state != State::Prank)
+	if (!m_isScripted && m_state != State::Prank)
 	{
 		DropUselessItems();
 	}
-
-	//============================================================
-	// 確保中は行動しない
-	//============================================================
 
 	if (m_isArrested)
 	{
 		return;
 	}
 
-	//============================================================
-	// 拘束中：移動・思考・インタラクト進行を止める（進捗は保持）
-	//============================================================
-
+	// 拘束中は止める
 	if (m_isRestrained)
 	{
 		SetMoveDirection(Math::Vector3::Zero);
@@ -157,19 +130,30 @@ void Neighbor::UpdateBehavior()
 		return;
 	}
 
-	//============================================================
-	// Utility AI
-	//============================================================
-
-	if (!m_isInteracting)
+	if (m_isScripted)
 	{
+		if (m_state == State::Task)
+		{
+			if (m_hasScriptedDest)
+			{
+				UpdateScriptedWalk();
+			}
+			else
+			{
+				SetMoveDirection(Math::Vector3::Zero);
+				PlayAnimation("Armature|Idle");
+			}
+
+			return;
+		}
+	}
+	else if (!m_isInteracting)
+	{
+		// UtilityAI
 		UpdateUtility();
 	}
 
-	//============================================================
 	// FSM
-	//============================================================
-
 	switch (m_state)
 	{
 	case State::Task:
@@ -217,47 +201,26 @@ void Neighbor::UpdateUtility()
 
 	m_utilityUpdateTimer = 0.0f;
 
-	//============================================================
 	// Utility計算
-	//============================================================
-
 	m_taskUtility = EvaluateTask();
 
 	m_searchItemUtility = EvaluateSearchItem();
 
 	m_prankUtility = EvaluatePrank();
 
-	//============================================================
 	// 上限数リセット
-	//============================================================
-
 	if (m_prankUtility <= 0.0f && m_state != State::Prank)
 	{
 		m_prankChainCount = 0;
 	}
 
-	//============================================================
 	// 一番Utilityの高い行動を選択
-	//============================================================
-
 	const Action nextAction = DecideAction();
 
 	m_currentAction = nextAction;
 
-	m_debugInfo.actionName = ActionToString(m_currentAction);
 
-	//============================================================
-	// ImGui用に保存
-	//============================================================
-
-	m_debugInfo.taskUtility = m_taskUtility;
-	m_debugInfo.searchItemUtility = m_searchItemUtility;
-	m_debugInfo.prankUtility = m_prankUtility;
-
-	//============================================================
-	// Utility → FSM
-	//============================================================
-
+	// UtilityをFSM
 	switch (nextAction)
 	{
 	case Action::Task:
@@ -353,45 +316,33 @@ float Neighbor::EvaluateSearchItem()
 
 float Neighbor::EvaluatePrank()
 {
-	//============================================================
 	// 前回の候補をリセット
-	//============================================================
-
 	m_bestPrankCandidate = PrankCandidate();
 
-	//============================================================
-	// 休憩と上限
-	//============================================================
-
+	// 休憩
 	if (m_prankCooldownTimer > 0.0f)
 	{
 		return 0.0f;
 	}
 
+	// 上限
 	if (m_state != State::Prank && !DamageDirector::CanDamageMore())
 	{
 		return 0.0f;
 	}
 
-	//============================================================
-	// 最適なPrank候補を検索
-	//============================================================
-
+	// 候補を検索
 	if (!FindBestPrankCandidate(m_bestPrankCandidate))
 	{
 		return 0.0f;
 	}
 
-	//============================================================
 	// 見つかった候補のUtilityを返す
-	//============================================================
-
 	return m_bestPrankCandidate.utility;
 }
 
 //============================================================
 // Prank用アプローチ地点
-// 対象に一番近いNavMesh上の点を、半径を広げながら探す
 //============================================================
 
 bool Neighbor::FindPrankApproachPos(
@@ -428,6 +379,7 @@ bool Neighbor::FindPrankApproachPos(
 
 	return false;
 }
+
 //============================================================
 // Utility用 path距離計算
 //============================================================
@@ -438,11 +390,7 @@ bool Neighbor::CalculatePathDistance(
 {
 	outDistance = 0.0f;
 
-	//============================================================
-	// Utility計算専用のPathを取得
-	// 始点・終点を補正
-	//============================================================
-
+	// パスを取得
 	const Math::Vector3 fixedStart = SnapToNavMesh(m_pos);
 
 	const Math::Vector3 fixedGoal = SnapToNavMesh(goal);
@@ -454,19 +402,12 @@ bool Neighbor::CalculatePathDistance(
 			fixedGoal
 		);
 
-	//============================================================
-	// Pathが存在しない
-	//============================================================
-
 	if (path.empty())
 	{
 		return false;
 	}
 
-	//============================================================
 	// Path距離を計算
-	//============================================================
-
 	float distance = 0.0f;
 
 	for (size_t i = 1; i < path.size(); ++i)
@@ -489,15 +430,10 @@ bool Neighbor::CalculatePathDistance(
 
 void Neighbor::UpdateTask()
 {
-	//============================================================
 	// 到着後の待機中
-	//============================================================
-
 	if (m_isTaskIdling)
 	{
 		m_taskIdleTimer -= 1.0f / 60.0f;
-
-		m_debugInfo.taskMoveStatus = "Waiting";
 
 		SetMoveDirection(Math::Vector3::Zero);
 
@@ -519,52 +455,26 @@ void Neighbor::UpdateTask()
 
 		if (!destPoint)
 		{
-			m_debugInfo.hasTaskDestination = false;
-			m_debugInfo.taskDestinationName = "None";
-			m_debugInfo.taskMoveStatus = "Idle";
 			return;
 		}
 
 		m_wpTaskDestination = destPoint;
 
 		ClearNavPath();
-
-		m_debugInfo.taskDestinationName = LocationTagToString(destPoint->GetTag());
 	}
 
-	//============================================================
-	// Debug情報更新
-	//============================================================
-
-	Math::Vector3 diff = destPoint->GetPos() - m_pos;
-
-	diff.y = 0.0f;
-
-	m_debugInfo.taskDestinationDistance = diff.Length();
-
-	//============================================================
 	// 移動処理
-	//============================================================
-
 	const MoveResult moveResult = MoveToTaskDestination(destPoint);
 
 	if (moveResult == MoveResult::Moving)
 	{
-		m_debugInfo.taskMoveStatus = "Moving";
-
 		PlayAnimation("Armature|Sprint");
 
 		return;
 	}
 
-	if (moveResult == MoveResult::Failed)
+	if (moveResult != MoveResult::Failed)
 	{
-		m_debugInfo.taskMoveStatus = "Failed";
-	}
-	else
-	{
-		m_debugInfo.taskMoveStatus = "Arrived";
-
 		m_isTaskIdling = true;
 		m_taskIdleTimer = kTaskIdleMin + KdRandom::GetFloat(0.0f, 1.0f) * (kTaskIdleMax - kTaskIdleMin);
 	}
@@ -591,6 +501,7 @@ MoveResult Neighbor::MoveToTaskDestination(const std::shared_ptr<LocationPoint>&
 
 	const float arriveDistance = kTaskArriveDistance * m_sceneScale;
 
+	// 到着
 	if (toDest.LengthSquared() <= arriveDistance * arriveDistance)
 	{
 		ClearNavPath();
@@ -617,7 +528,7 @@ MoveResult Neighbor::MoveToTaskDestination(const std::shared_ptr<LocationPoint>&
 
 std::shared_ptr<LocationPoint> Neighbor::SelectTaskDestination()
 {
-	// 1. インベントリMaxかつクールダウン中でない
+	// ①インベントリMaxかつクールダウン中でない
 	if (!m_inventory.HasEmptySlot() && m_prankCooldownTimer <= 0.0f)
 	{
 		if (const auto p = SelectHousePoint())
@@ -626,7 +537,7 @@ std::shared_ptr<LocationPoint> Neighbor::SelectTaskDestination()
 		}
 	}
 
-	// 2. 空きがある
+	// ②空きがある
 	if (m_inventory.HasEmptySlot())
 	{
 		if (const auto p = SelectItemAreaPoint())
@@ -635,12 +546,12 @@ std::shared_ptr<LocationPoint> Neighbor::SelectTaskDestination()
 		}
 	}
 
-	// 3. ランダム
+	// ③ランダム
 	return SelectRandomPoint();
 }
 
 //============================================================
-// 家（プレイヤーの家・隣人の家3軒）から1つ選択
+// 家から1つ選択
 //============================================================
 
 std::shared_ptr<LocationPoint> Neighbor::SelectHousePoint() const
@@ -709,7 +620,7 @@ std::shared_ptr<LocationPoint> Neighbor::SelectItemAreaPoint() const
 }
 
 //============================================================
-// 全地点からランダムに1つ選択（純粋な徘徊）
+// 全地点からランダムに1つ選択
 //============================================================
 
 std::shared_ptr<LocationPoint> Neighbor::SelectRandomPoint() const
@@ -735,10 +646,6 @@ void Neighbor::UpdateSearchItem()
 {
 	const auto item = m_wpSearchItem.lock();
 
-	//============================================================
-	// アイテムが消えた
-	//============================================================
-	
 	if (!item || item->IsExpired())
 	{
 		m_wpSearchItem.reset();
@@ -748,10 +655,7 @@ void Neighbor::UpdateSearchItem()
 		return;
 	}
 
-	//============================================================
 	// すでにインベントリに入っている
-	//============================================================
-
 	const ItemData& itemData = item->GetItemData();
 
 	if (HasInventoryItem(itemData.GetItemPath()))
@@ -763,16 +667,10 @@ void Neighbor::UpdateSearchItem()
 		return;
 	}
 
-	//============================================================
 	// アイテムまで移動
-	//============================================================
-
 	const MoveResult moveResult = MoveToSearchItem();
 
-	//============================================================
 	// 移動中
-	//============================================================
-
 	if (moveResult == MoveResult::Moving)
 	{
 		PlayAnimation("Armature|Sprint");
@@ -780,10 +678,7 @@ void Neighbor::UpdateSearchItem()
 		return;
 	}
 
-	//============================================================
 	// 移動失敗
-	//============================================================
-
 	if (moveResult == MoveResult::Failed)
 	{
 		m_wpSearchItem.reset();
@@ -793,10 +688,7 @@ void Neighbor::UpdateSearchItem()
 		return;
 	}
 
-	//============================================================
 	// 到着
-	//============================================================
-	
 	PickupSearchItem();
 }
 
@@ -819,10 +711,7 @@ bool Neighbor::FindBestSearchItem(SearchItemCandidate& outCandidate)
 
 	const float searchDistanceSq = searchRadius * searchRadius;
 
-	//============================================================
-	// ① 候補を絞り込む
-	//============================================================
-
+	// ①候補を絞り込む
 	struct Entry
 	{
 		std::shared_ptr<Item> item;
@@ -888,10 +777,7 @@ bool Neighbor::FindBestSearchItem(SearchItemCandidate& outCandidate)
 	std::sort(entries.begin(), entries.end(),
 		[](const Entry& a, const Entry& b) { return a.sortKey < b.sortKey; });
 
-	//============================================================
-	// ② 近い順に経路探索
-	//============================================================
-
+	// ②近い順に経路探索
 	float bestUtility = 0.0f;
 
 	int reached = 0;
@@ -936,19 +822,13 @@ float Neighbor::EvaluateSearchItemCandidate(const std::shared_ptr<Item>& item, f
 
 	const ItemData& itemData = item->GetItemData();
 
-	//============================================================
 	// 使えないItem
-	//============================================================
-
 	if (itemData.GetUses().empty())
 	{
 		return 0.0f;
 	}
 
-	//============================================================
 	// Itemまでの距離
-	//============================================================
-
 	Math::Vector3 itemDiff = item->GetPos() - m_pos;
 
 	itemDiff.y = 0.0f;
@@ -957,27 +837,19 @@ float Neighbor::EvaluateSearchItemCandidate(const std::shared_ptr<Item>& item, f
 
 	const float pathScore = 1.0f - std::clamp(pathDistance / (searchRadius * 2.0f), 0.0f, 1.0f);
 
-	//============================================================
 	// 基本Utility
-	//============================================================
-
 	float utility = 20.0f;
 
+	// Utilityに足す
 	utility += pathScore * 20.0f;
 
-	//============================================================
 	// ヒステリシス
-	//============================================================
-
 	if (m_state == State::SearchItem && m_wpSearchItem.lock() == item)
 	{
 		utility += kSearchCommitBonus;
 	}
 
-	//============================================================
 	// Prankに使える
-	//============================================================
-
 	utility += 50.0f;
 	
 	return utility;
@@ -994,25 +866,16 @@ void Neighbor::SelectSearchItemCandidate(const SearchItemCandidate& candidate)
 		return;
 	}
 
-	//============================================================
 	// 同じターゲットなら経路を維持
-	//============================================================
-
 	if (m_state == State::SearchItem && m_wpSearchItem.lock() == candidate.item)
 	{
 		return;
 	}
 
-	//============================================================
 	// ターゲット保存
-	//============================================================
-
 	m_wpSearchItem = candidate.item;
 
-	//============================================================
 	// 古いPathを破棄
-	//============================================================
-
 	ClearNavPath();
 }
 
@@ -1024,10 +887,7 @@ MoveResult Neighbor::MoveToSearchItem()
 {
 	const auto item = m_wpSearchItem.lock();
 
-	//============================================================
 	// アイテムが存在しない
-	//============================================================
-	
 	if (!item || item->IsExpired())
 	{
 		return MoveResult::Failed;
@@ -1039,10 +899,7 @@ MoveResult Neighbor::MoveToSearchItem()
 
 	const float interactDistance = kSearchItemInteractDistance * m_sceneScale;
 
-	//============================================================
 	// 到着判定
-	//============================================================
-
 	if (toItem.LengthSquared() <= interactDistance * interactDistance)
 	{
 		ClearNavPath();
@@ -1052,17 +909,10 @@ MoveResult Neighbor::MoveToSearchItem()
 		return MoveResult::Arrived;
 	}
 
-	//============================================================
 	// Pathがない
-	//============================================================
-
 	if (m_navPath.empty())
 	{
 		SetNavPathTo(item->GetPos());
-
-		//========================================================
-		// Path生成失敗
-		//========================================================
 
 		if (m_navPath.empty())
 		{
@@ -1070,10 +920,7 @@ MoveResult Neighbor::MoveToSearchItem()
 		}
 	}
 
-	//============================================================
 	// NavMesh上を移動
-	//============================================================
-
 	return FollowNavPath();
 }
 
@@ -1081,10 +928,7 @@ void Neighbor::PickupSearchItem()
 {
 	const auto item = m_wpSearchItem.lock();
 
-	//============================================================
 	// アイテムが存在しない
-	//============================================================
-
 	if (!item || item->IsExpired())
 	{
 		m_wpSearchItem.reset();
@@ -1094,10 +938,7 @@ void Neighbor::PickupSearchItem()
 		return;
 	}
 
-	//============================================================
-	// 念のため、拾う直前にも確認
-	//============================================================
-
+	// 拾う直前に確認
 	const std::string newItemPath = item->GetItemData().GetItemPath();
 
 	if (HasInventoryItem(newItemPath))
@@ -1107,10 +948,7 @@ void Neighbor::PickupSearchItem()
 		return;
 	}
 
-	//============================================================
 	// 拾う（空きがあれば通常、満杯なら交換）
-	//============================================================
-
 	bool pickedUp = false;
 
 	if (m_inventory.HasEmptySlot())
@@ -1126,10 +964,7 @@ void Neighbor::PickupSearchItem()
 		return;
 	}
 
-	//============================================================
-	// 拾った/交換したアイテムを選択
-	//============================================================
-
+	// 拾ったアイテムを選択
 	const auto& items = m_inventory.GetItems();
 
 	for (int i = 0; i < Inventory::MaxItem; ++i)
@@ -1159,6 +994,7 @@ bool Neighbor::CanUseItemForPrank(const ItemData& itemData) const
 			continue;
 		}
 
+		// 使える
 		if (target->CanNPCUse(itemData, GetName()))
 		{
 			return true;
@@ -1176,10 +1012,7 @@ void Neighbor::UpdatePrank()
 {
 	const auto target = m_wpPrankTarget.lock();
 
-	//============================================================
 	// ターゲットが消えた
-	//============================================================
-
 	if (!target)
 	{
 		m_prankInventoryIndex = -1;
@@ -1194,10 +1027,7 @@ void Neighbor::UpdatePrank()
 
 	const auto canUse = [&]() {return bare ? target->CanNPCUseBare(GetName()) : target->CanNPCUse(itemData, GetName());};
 
-	//============================================================
 	// インタラクト中
-	//============================================================
-
 	if (m_isInteracting)
 	{
 		m_interactTimer += 1.0f / 60.0f;
@@ -1206,19 +1036,22 @@ void Neighbor::UpdatePrank()
 
 		if (m_interactTimer >= useTime)
 		{
+			if (m_isScripted)
+			{
+				m_interactTimer = useTime;
+
+				return;
+			}
+
 			m_isInteracting = false;
 
 			m_interactTimer = 0.0f;
 
-			//====================================================
 			// いたずら実行
-			//====================================================
-
-			auto self = std::dynamic_pointer_cast<Neighbor>(shared_from_this());
 			const int usedIndex = m_inventory.GetSelectIndex();
 
-			if (bare) target->NPCUseBare(self);
-			else target->NPCUse(itemData, self);
+			if (bare) target->NPCUseBare(std::dynamic_pointer_cast<Neighbor>(shared_from_this()));
+			else target->NPCUse(itemData, std::dynamic_pointer_cast<Neighbor>(shared_from_this()));
 
 			if (!bare && usedIndex >= 0)
 			{
@@ -1226,10 +1059,7 @@ void Neighbor::UpdatePrank()
 				SelectInventory(-1);
 			}
 
-			//====================================================
-			// 連続して行う
-			//====================================================
-
+			// 連続して行うか
 			++m_prankChainCount;
 
 			const bool chain = m_prankChainCount < kMaxPrankChain && KdRandom::GetFloat(0.0f, 1.0f) < kPrankChainChance;
@@ -1249,10 +1079,7 @@ void Neighbor::UpdatePrank()
 
 			ShowEmote(EmoteIcon::IconType::Laugh, 2.0f);
 
-			//====================================================
 			// いたずら終了
-			//====================================================
-
 			ReleasePrankTarget();
 
 			ChangeState(State::Task);
@@ -1261,26 +1088,17 @@ void Neighbor::UpdatePrank()
 		return;
 	}
 
-	//============================================================
 	// ターゲットまで移動
-	//============================================================
-
 	const MoveResult moveResult = MoveToPrankTarget();
 
-	//============================================================
 	// 移動中
-	//============================================================
-
 	if (moveResult == MoveResult::Moving)
 	{
 		PlayAnimation("Armature|Sprint");
 		return;
 	}
 
-	//============================================================
 	// 移動失敗
-	//============================================================
-
 	if (moveResult == MoveResult::Failed)
 	{
 		m_wpPrankTarget.reset();
@@ -1292,10 +1110,7 @@ void Neighbor::UpdatePrank()
 		return;
 	}
 
-	//============================================================
-	// 到着したので、もう一度使用可能か確認
-	//============================================================
-
+	// もう一度使用可能か確認
 	if (!canUse())
 	{
 		m_wpPrankTarget.reset();
@@ -1307,10 +1122,7 @@ void Neighbor::UpdatePrank()
 		return;
 	}
 
-	//============================================================
 	// 到着
-	//============================================================
-
 	SetMoveDirection(Math::Vector3::Zero);
 
 	m_isInteracting = true;
@@ -1328,10 +1140,7 @@ MoveResult Neighbor::MoveToPrankTarget()
 {
 	const auto target = m_wpPrankTarget.lock();
 
-	//============================================================
 	// ターゲットが存在しない
-	//============================================================
-
 	if (!target)
 	{
 		return MoveResult::Failed;
@@ -1343,10 +1152,7 @@ MoveResult Neighbor::MoveToPrankTarget()
 
 	const float interactDistance = kPrankInteractDistance * m_sceneScale;
 
-	//============================================================
 	// 到着判定
-	//============================================================
-
 	if (toTarget.LengthSquared() <= interactDistance * interactDistance)
 	{
 		ClearNavPath();
@@ -1354,17 +1160,10 @@ MoveResult Neighbor::MoveToPrankTarget()
 		return MoveResult::Arrived;
 	}
 
-	//============================================================
 	// Pathがない
-	//============================================================
-
 	if (m_navPath.empty())
 	{
 		SetNavPathTo(m_prankApproachPos);
-
-		//========================================================
-		// Path生成失敗
-		//========================================================
 
 		if (m_navPath.empty())
 		{
@@ -1372,10 +1171,7 @@ MoveResult Neighbor::MoveToPrankTarget()
 		}
 	}
 
-	//============================================================
 	// NavMesh上を移動
-	//============================================================
-
 	return FollowNavPath();
 }
 
@@ -1387,8 +1183,6 @@ bool Neighbor::FindBestPrankCandidate(PrankCandidate& outCandidate)
 {
 	outCandidate = PrankCandidate();
 
-	m_debugInfo.prankCandidateLog.clear();
-
 	const auto& objList = SceneManager::Instance().GetObjList();
 
 	const float searchRadius = kPrankSearchRadius * m_sceneScale;
@@ -1397,10 +1191,7 @@ bool Neighbor::FindBestPrankCandidate(PrankCandidate& outCandidate)
 
 	const auto& items = m_inventory.GetItems();
 
-	//============================================================
 	// すべてのInteractiveObjectを配列に格納
-	//============================================================
-
 	std::vector<std::shared_ptr<InteractiveObject>> targets;
 
 	for (const auto& obj : objList)
@@ -1412,10 +1203,6 @@ bool Neighbor::FindBestPrankCandidate(PrankCandidate& outCandidate)
 			targets.push_back(std::move(t));
 		}
 	}
-
-	//============================================================
-	// ① 使える組み合わせ
-	//============================================================
 
 	// いたずら候補の組み合わせ
 	struct Cand
@@ -1436,6 +1223,7 @@ bool Neighbor::FindBestPrankCandidate(PrankCandidate& outCandidate)
 
 		const ItemData* itemData = &kEmpty;
 
+		// 素手
 		if (!bare)
 		{
 			const InventoryItem& inventoryItem = items[inventoryIndex];
@@ -1466,18 +1254,16 @@ bool Neighbor::FindBestPrankCandidate(PrankCandidate& outCandidate)
 
 			const float distSq = diff.LengthSquared();
 
+			// 使えるか
 			if (!isCurrentTarget && distSq > searchDistanceSq)
 			{
 				continue;
 			}
 
+			// 候補に格納
 			cands.push_back({ inventoryIndex, itemData, target, isCurrentTarget ? -1.0f : distSq });
 		}
 	}
-
-	//============================================================
-	// ② 対象を近い順に調べる
-	//============================================================
 
 	// 経路情報
 	struct PathInfo
@@ -1529,12 +1315,8 @@ bool Neighbor::FindBestPrankCandidate(PrankCandidate& outCandidate)
 		if (info.valid) ++reached;
 	}
 
-	//============================================================
-	// ③ 元の順序で Utility を評価
-	//============================================================
-
+	// 元の順序で Utility を評価
 	float bestUtility = 0.0f;
-
 
 	for (const auto& c : cands)
 	{
@@ -1578,31 +1360,19 @@ float Neighbor::EvaluatePrankCandidate(
 		return 0.0f;
 	}
 
-	//============================================================
 	// 基本Utility
-	//============================================================
-
 	float utility = 40.0f;
 
-	//============================================================
-	// いたずら欲求
-	//============================================================
-
+	// いたずら欲
 	utility += kPrankDesire * 40.0f;
 
-	//============================================================
 	// ヒステリシス
-	//============================================================
-
 	if (m_state == State::Prank && m_wpPrankTarget.lock() == target)
 	{
 		utility += kPrankCommitBonus;
 	}
 
-	//============================================================
 	// 距離
-	//============================================================
-
 	const float searchRadius = kPrankSearchRadius * m_sceneScale;
 
 	const float pathScore = 1.0f - std::clamp(pathDistance / searchRadius, 0.0f, 1.0f);
@@ -1674,10 +1444,7 @@ void Neighbor::DropUselessItems()
 {
 	const auto& items = m_inventory.GetItems();
 
-	//============================================================
 	// 所持品変更か、時間で判定する
-	//============================================================
-
 	m_dropCheckTimer += 1.0f / 60.0f;
 
 	bool changed = false;
@@ -1695,20 +1462,14 @@ void Neighbor::DropUselessItems()
 
 	m_dropCheckTimer = 0.0f;
 
-	//============================================================
-	// 空なら何もしない
-	//============================================================
-
+	// 空
 	if (m_inventory.IsEmpty())
 	{
 		for (auto& p : m_lastCheckedItems) p.clear();
 		return;
 	}
 
-	//============================================================
 	// 探す
-	//============================================================
-
 	std::vector<std::shared_ptr<InteractiveObject>> objects;
 	bool built = false;
 
@@ -1719,12 +1480,14 @@ void Neighbor::DropUselessItems()
 		const ItemData* data = ItemData::Get(items[i].itemPath);
 		if (!data) continue;
 
+		// 一度だけ
 		if (!built)
 		{
 			for (const auto& obj : SceneManager::Instance().GetObjList())
 			{
 				if (const auto io = std::dynamic_pointer_cast<InteractiveObject>(obj))
 				{
+					// キャッシュ
 					objects.push_back(io);
 				}
 			}
@@ -1733,6 +1496,7 @@ void Neighbor::DropUselessItems()
 
 		bool useful = false;
 
+		// 壊せるか
 		for (const auto& obj : objects)
 		{
 			if (obj->CanEverBeBrokenBy(*data))
@@ -1742,6 +1506,7 @@ void Neighbor::DropUselessItems()
 			}
 		}
 
+		// 使えないアイテム
 		if (useful) continue;
 
 		const bool selected = (m_inventory.GetSelectIndex() == i);
@@ -1779,10 +1544,7 @@ void Neighbor::OnArrested(const std::shared_ptr<Police>& police)
 {
 	CharacterBase::OnArrested(police);
 
-	//============================================================
-	// 進行中の行動を全部中断
-	//============================================================
-
+	// 行動を中断
 	m_wpSearchItem.reset();
 
 	ReleasePrankTarget();
@@ -1806,16 +1568,212 @@ void Neighbor::OnReleased()
 {
 	CharacterBase::OnReleased();
 
-	//============================================================
-	// 解放直後は強制的にTaskから再評価させる
-	//============================================================
-
+	// 強制的にTaskから再評価
 	m_state = State::Task;
 
-	// 次のUpdateUtilityですぐ評価し直すようタイマーをリセット
+	// タイマーをリセット
 	m_utilityUpdateTimer = kUtilityUpdateInterval;
 
 	ApplyStateSettings();
+}
+
+//============================================================
+// Tutorial
+//============================================================
+
+void Neighbor::SetScriptedMode(bool scripted)
+{
+	m_isScripted = scripted;
+
+	if (!m_isScripted)
+	{
+		m_hasScriptedDest = false;
+		ClearNavPath();
+	}
+}
+
+void Neighbor::ForceWalkTo(const Math::Vector3& pos)
+{
+	m_scriptedDestPos = pos;
+	m_hasScriptedDest = true;
+
+	ClearNavPath();
+
+	ChangeState(State::Task);
+}
+
+void Neighbor::UpdateScriptedWalk()
+{
+	Math::Vector3 toDest = m_scriptedDestPos - m_pos;
+
+	toDest.y = 0.0f;
+
+	const float arriveDistance = kTaskArriveDistance * m_sceneScale;
+
+	// 到着した
+	if (toDest.LengthSquared() <= arriveDistance * arriveDistance)
+	{
+		ClearNavPath();
+
+		m_hasScriptedDest = false;
+
+		SetMoveDirection(Math::Vector3::Zero);
+
+		PlayAnimation("Armature|Idle");
+
+		return;
+	}
+
+	// 経路がなければ作る
+	if (m_navPath.empty())
+	{
+		SetNavPathTo(m_scriptedDestPos);
+
+		if (m_navPath.empty())
+		{
+			m_hasScriptedDest = false;
+
+			SetMoveDirection(Math::Vector3::Zero);
+
+			PlayAnimation("Armature|Idle");
+
+			return;
+		}
+	}
+
+	const MoveResult moveResult = FollowNavPath();
+
+	if (moveResult == MoveResult::Moving)
+	{
+		PlayAnimation("Armature|Sprint");
+
+		return;
+	}
+
+	// 到着
+	ClearNavPath();
+
+	m_hasScriptedDest = false;
+
+	SetMoveDirection(Math::Vector3::Zero);
+
+	PlayAnimation("Armature|Idle");
+}
+
+bool Neighbor::ForcePrankTarget(const std::shared_ptr<InteractiveObject>& target, const std::string& itemPath)
+{
+	if (!target)
+	{
+		return false;
+	}
+
+	if (!target->CanBeTargetedBy(this))
+	{
+		return false;
+	}
+
+	// 素手で壊せるときはアイテムを入れない
+	int inventoryIndex = -1;
+
+	if (!target->CanNPCUseBare(GetName()))
+	{
+		// 持っているアイテムの中から合うものを探す
+		const auto& items = m_inventory.GetItems();
+
+		for (int i = 0; i < Inventory::MaxItem; ++i)
+		{
+			if (items[i].IsEmpty())
+			{
+				continue;
+			}
+
+			const ItemData* itemData = ItemData::Get(items[i].itemPath);
+
+			if (!itemData)
+			{
+				continue;
+			}
+
+			if (target->CanNPCUse(*itemData, GetName()))
+			{
+				inventoryIndex = i;
+				break;
+			}
+		}
+
+		// 持っていなければ、渡されたアイテムをインベントリに入れる
+		if (inventoryIndex < 0)
+		{
+			if (itemPath.empty())
+			{
+				return false;
+			}
+
+			const ItemData* itemData = ItemData::Get(itemPath);
+
+			if (!itemData || !target->CanNPCUse(*itemData, GetName()))
+			{
+				return false;
+			}
+
+			if (!AddInventoryItem(itemPath))
+			{
+				return false;
+			}
+
+			const auto& itemsAfter = m_inventory.GetItems();
+
+			for (int i = 0; i < Inventory::MaxItem; ++i)
+			{
+				if (!itemsAfter[i].IsEmpty() && itemsAfter[i].itemPath == itemPath)
+				{
+					inventoryIndex = i;
+					break;
+				}
+			}
+		}
+
+		if (inventoryIndex < 0)
+		{
+			return false;
+		}
+	}
+
+	// 対象の近くにアプローチ位置があるか確認する
+	Math::Vector3 approachPos = Math::Vector3::Zero;
+
+	if (!FindPrankApproachPos(target->GetPos(), approachPos))
+	{
+		return false;
+	}
+
+	// クールダウンと連鎖回数をリセットする
+	m_prankCooldownTimer = 0.0f;
+	m_prankChainCount = 0;
+
+	PrankCandidate candidate;
+	candidate.target = target;
+	candidate.inventoryIndex = inventoryIndex;
+	candidate.approachPos = approachPos;
+
+	if (!SelectPrankCandidate(candidate))
+	{
+		return false;
+	}
+
+	ChangeState(State::Prank);
+
+	return true;
+}
+
+void Neighbor::CancelPrank()
+{
+	if (m_state != State::Prank)
+	{
+		return;
+	}
+
+	ChangeState(State::Task);
 }
 
 //============================================================
@@ -1836,10 +1794,7 @@ void Neighbor::ChangeState(State newState)
 
 	m_state = newState;
 
-	//============================================================
-	// State変更時に移動・インタラクトをリセット
-	//============================================================
-
+	// State変更時にリセット
 	ClearNavPath();
 
 	m_isTaskIdling = false;
@@ -1849,8 +1804,6 @@ void Neighbor::ChangeState(State newState)
 	m_isInteracting = false;
 
 	m_interactTimer = 0.0f;
-
-	m_debugInfo.stateName = StateToString(m_state);
 
 	ApplyStateSettings();
 
@@ -1914,154 +1867,4 @@ void Neighbor::PlayAnimation(const std::string& animName)
 	m_currentAnimName = animName;
 
 	m_spAnimator->SetAnimation(m_spModel->GetAnimation(animName));
-}
-
-//============================================================
-// Debug
-//============================================================
-
-void Neighbor::DrawDebugUI()
-{
-	return;
-	if (ImGui::Begin("Neighbor AI Debug"))
-	{
-		ImGui::PushID(this);
-
-		if (ImGui::CollapsingHeader(GetName().c_str(), ImGuiTreeNodeFlags_DefaultOpen))
-		{
-			ImGui::Text("State  : %s", m_debugInfo.stateName.c_str());
-			ImGui::Text("Action : %s", m_debugInfo.actionName.c_str());
-
-			ImGui::Separator();
-			ImGui::Text("Utility");
-			ImGui::Text(" Task         : %.1f", m_debugInfo.taskUtility);
-			ImGui::Text(" SearchItem   : %.1f", m_debugInfo.searchItemUtility);
-			ImGui::Text(" Prank        : %.1f", m_debugInfo.prankUtility);
-
-			ImGui::Separator();
-			ImGui::Text(" Task Destination  : %s", m_debugInfo.taskDestinationName.c_str());
-			ImGui::Text(" Distance  : %.2f", m_debugInfo.taskDestinationDistance);
-			ImGui::Text(" Status    : %s", m_debugInfo.taskMoveStatus.c_str());
-
-			ImGui::Separator();
-
-			if (ImGui::TreeNodeEx("Inventory", ImGuiTreeNodeFlags_DefaultOpen))
-			{
-				const auto& items = m_inventory.GetItems();
-
-				for (int i = 0; i < Inventory::MaxItem; ++i)
-				{
-					if (items[i].IsEmpty())
-					{
-						ImGui::Text("[%d] (empty)", i);
-						continue;
-					}
-
-					const std::filesystem::path path(items[i].itemPath);
-					const std::string itemName = path.stem().string();
-
-					const bool isSelected = (m_inventory.GetCurrentItem() == &items[i]);
-
-					ImGui::Text(
-						"[%d] %s%s",
-						i,
-						itemName.c_str(),
-						isSelected ? "  <- Selected" : ""
-					);
-				}
-
-				ImGui::TreePop();
-			}
-
-			ImGui::Separator();
-
-			{
-				const auto searchTarget = m_wpSearchItem.lock();
-
-				if (searchTarget)
-				{
-					const ItemData& targetData = searchTarget->GetItemData();
-
-					const std::filesystem::path path(targetData.GetItemPath());
-					const std::string itemName = path.stem().string();
-
-					Math::Vector3 diff = searchTarget->GetPos() - m_pos;
-					diff.y = 0.0f;
-
-					const bool alreadyHave = HasInventoryItem(targetData.GetItemPath());
-
-					ImGui::Text("Search Target : %s", itemName.c_str());
-					ImGui::Text(" Distance     : %.2f", diff.Length());
-
-					if (alreadyHave)
-					{
-						ImGui::TextColored(
-							ImVec4(1.0f, 0.3f, 0.3f, 1.0f),
-							" WARNING: Already in inventory!"
-						);
-					}
-				}
-				else
-				{
-					ImGui::Text("Search Target : None");
-				}
-			}
-
-			ImGui::Separator();
-			ImGui::Text("Best Prank Target : %s", m_debugInfo.bestPrankTarget.c_str());
-
-			ImGui::Separator();
-
-			if (ImGui::TreeNodeEx("Prank Candidates",
-				ImGuiTreeNodeFlags_DefaultOpen))
-			{
-				if (ImGui::BeginTable("PrankTable", 4, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg))
-				{
-					ImGui::TableSetupColumn("Item");
-					ImGui::TableSetupColumn("Owner");
-					ImGui::TableSetupColumn("CanUse");
-					ImGui::TableSetupColumn("Utility");
-					ImGui::TableHeadersRow();
-
-					for (const auto& log : m_debugInfo.prankCandidateLog)
-					{
-						ImGui::TableNextRow();
-
-						if (log.selected)
-						{
-							ImGui::TableSetBgColor(
-								ImGuiTableBgTarget_RowBg0,
-								ImGui::GetColorU32(ImVec4(0.2f, 0.6f, 0.2f, 0.5f))
-							);
-						}
-
-						const std::filesystem::path path(log.itemPath);
-						const std::string itemName = path.stem().string();
-
-						std::string ownerName = log.targetName;
-
-						if (ownerName.empty())
-						{
-							ownerName = "None";
-						}
-						else if (ownerName == GetName())
-						{
-							ownerName = "Self";
-						}
-
-						ImGui::TableNextColumn(); ImGui::TextUnformatted(itemName.c_str());
-						ImGui::TableNextColumn(); ImGui::TextUnformatted(ownerName.c_str());
-						ImGui::TableNextColumn(); ImGui::TextUnformatted(log.canNPCUse ? "true" : "false");
-						ImGui::TableNextColumn(); ImGui::Text("%.1f", log.utility);
-					}
-
-					ImGui::EndTable();
-				}
-				ImGui::TreePop();
-			}
-		}
-
-		ImGui::PopID();
-	}
-	ImGui::End();
 }

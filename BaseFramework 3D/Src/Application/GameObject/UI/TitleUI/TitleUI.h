@@ -15,7 +15,7 @@ protected:
 
 private:
 	
-	enum ButtonID { BtnStart, BtnHowTo, BtnExit, BtnMax };
+	enum ButtonID { BtnStart, BtnTutorial, BtnExit, BtnMax };
 	MenuButton m_buttons[BtnMax];
 
 	float m_animTime = 0.0f;

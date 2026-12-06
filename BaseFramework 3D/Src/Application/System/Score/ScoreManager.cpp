@@ -3,6 +3,7 @@
 int ScoreManager::CalcScore(int baseScore, float progress, SkillResult result, float bonusRate) const
 {
 	float skillRate = 1.0f;
+
 	switch (result)
 	{
 	case SkillResult::Perfect: skillRate = 1.5f; break;

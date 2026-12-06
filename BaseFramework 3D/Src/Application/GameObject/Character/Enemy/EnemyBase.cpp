@@ -17,49 +17,28 @@ void EnemyBase::Update()
 {
 	m_moveDir = Math::Vector3::Zero;
 
-	// =========================================
 	// 詰まり検出からの再探索要求
-	// =========================================
-
 	if (ConsumeRepathRequest())
 	{
 		OnRepathRequested();
 	}
 
-	// =========================================
 	// 行動を決める
-	// =========================================
-
 	UpdateBehavior();
 
-	// =========================================
 	// 決めた方向へ移動
-	// =========================================
-
 	ApplyMove();
 
-	// =========================================
 	// 重力
-	// =========================================
-
 	ApplyGravity();
 
-	// =========================================
 	// アニメーション
-	// =========================================
-
 	UpdateAnimation();
 
-	// =========================================
 	// ワールド行列更新
-	// =========================================
-
 	UpdateWorldMatrix();
 
-	// =========================================
 	// 各NPC固有の更新
-	// =========================================
-
 	UpdateExtra();
 }
 
@@ -214,7 +193,7 @@ void EnemyBase::UpdateStuck(bool wantMove, float movedDist)
 
 	const bool notProgressing = wantMove && movedDist < m_moveSpeed * kStuckMoveRatio;
 
-	// ---- ① 原因を問わない詰まり → 経路再探索 ----
+	// 詰まり → 経路再探索
 	if (m_repathCooldown > 0.0f) m_repathCooldown -= dt;
 
 	if (notProgressing)
@@ -233,7 +212,7 @@ void EnemyBase::UpdateStuck(bool wantMove, float movedDist)
 		m_blockedTimer = std::max(0.0f, m_blockedTimer - dt * 2.0f);
 	}
 
-	// ---- ② キャラ起因の詰まり → ゴースト（既存処理） ----
+	// キャラ起因の詰まり → ゴースト
 	const bool stuck = notProgressing && m_hitCharacter;
 
 	if (!stuck)
@@ -324,7 +303,7 @@ Math::Vector3 EnemyBase::SnapToNavMesh(const Math::Vector3& point) const
 		return point;
 	}
 
-	// 範囲外 → 最近傍点へ補正
+	// 範囲外 → 最近点へ補正
 	return navMeshManager.FindNearestPoint(point, kNavSnapRadius * m_sceneScale);
 }
 

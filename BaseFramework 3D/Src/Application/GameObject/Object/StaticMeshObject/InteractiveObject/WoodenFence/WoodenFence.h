@@ -24,5 +24,7 @@ private:
 
 	void OnAction(const InteractiveAction& action, const std::shared_ptr<Player>& player) override;
 
+	void OnInitialDamage() override;
+
 	void RegisterCollider() override;
 };

@@ -69,6 +69,26 @@ void Flower::OnAction(const InteractiveAction& action, const std::shared_ptr<Pla
 	}
 }
 
+void Flower::OnInitialDamage()
+{
+	Math::Vector3 pos;
+	if (const KdModelData::Node* pNode = m_spModel->FindNode("FlowerCutPoint"))
+	{
+		pos = (pNode->m_worldTransform * m_mWorld).Translation();
+		KdEffekseerManager::GetInstance().Play("flowerCut.efkefc", pos, SceneManager::Instance().GetSceneScale() * 1.0f);
+	}
+
+	const auto player = SceneManager::Instance().FindObject<Player>();
+	if (player)
+	{
+		if (auto se = KdAudioManager::Instance().Play3D("Asset/Sound/Intaract/scissors.wav", m_pos))
+		{
+			se->SetVolume(0.3f);
+			se->SetCurveDistanceScaler(SceneManager::Instance().GetSceneScale());
+		}
+	}
+}
+
 void Flower::RegisterCollider()
 {
 	if (!m_pCollider)

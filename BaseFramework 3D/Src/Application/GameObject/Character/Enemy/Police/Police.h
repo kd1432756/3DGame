@@ -48,6 +48,13 @@ public:
 
 	void Dispatch(const Math::Vector3& pos);
 
+
+	//============================================================
+	// Tutorial
+	//============================================================
+
+	void SetTutorialMode(bool tutorial) { m_isTutorialMode = tutorial; }
+
 protected:
 
 	//============================================================
@@ -139,6 +146,9 @@ private:
 
 	bool IsWanted(const std::shared_ptr<CharacterBase>& c) const
 	{
+		// チュートリアル中は誰も追跡対象にしない
+		if (m_isTutorialMode) return false;
+
 		// 妨害中は追跡対象にしない
 		if (!c || c->IsHindering()) return false;
 
@@ -184,6 +194,12 @@ private:
 	//============================================================
 
 	State m_state = State::Patrol;
+
+	//============================================================
+	// Tutorial
+	//============================================================
+
+	bool m_isTutorialMode = false;
 
 	//============================================================
 	// State Settings

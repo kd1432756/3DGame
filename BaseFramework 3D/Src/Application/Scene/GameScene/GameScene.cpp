@@ -49,6 +49,12 @@
 
 #include "../../System/Damage/DamageDirector.h"
 
+#include "../../System/Tutorial/TutorialController.h"
+#include "../../GameObject/UI/TutorialUI/TutorialUI.h"
+
+#include "../../GameObject/Character/Enemy/Neighbor/Neighbor.h"
+#include "../../GameObject/Character/Enemy/Police/Police.h"
+
 void GameScene::Update()
 {
 	if (!m_started)
@@ -69,7 +75,11 @@ void GameScene::Update()
 
 	if (!m_gameUpdate) return;
 
-	DayCycle::Instance().Update();
+	// チュートリアル中は時間を進めない
+	if (!m_isTutorialMode)
+	{
+		DayCycle::Instance().Update();
+	}
 
 	NotificationManager::Instance().Update();
 
@@ -176,8 +186,6 @@ void GameScene::Event()
 
 void GameScene::Start()
 {
-	SceneManager::Instance().SetSceneScale(0.2f);
-
 	auto stage = SceneManager::Instance().GetStageData();
 	auto scale = SceneManager::Instance().GetSceneScale();
 
@@ -216,18 +224,13 @@ void GameScene::Start()
 
 	player->SetCamera(m_spGameCamera);
 
-	auto time = std::make_shared<TimeUI>();
-	time->Init();
-	time->SetName("TimeUI");
-	m_objList.push_back(time);
-
 	auto field = std::make_shared<GrassField>();
 	SceneManager::Instance().AddObject(field);
 	field->Generate(8.0f, 0.3f * scale);
 	field->SetPlayer(player);
 	field->SetDrawDistance(25.0f * scale);
 
-	float height = 0.8f * SceneManager::Instance().GetSceneScale();
+	float height = 0.8f * player->GetScale().y;
 	m_spGameCamera->SetEyeHeight(height);
 
 	auto skyBox = std::make_shared<SkyBox>();
@@ -242,18 +245,33 @@ void GameScene::Start()
 		player->SetDamageUI(damageUI);
 		m_objList.push_back(damageUI);
 
+		auto bonus = std::make_shared<BonusUI>();
+		bonus->Init();
+		bonus->SetName("BonusUI");
+		bonus->SetPlayer(player);
+		m_objList.push_back(bonus);
+	}
+
+	if (!m_isTutorialMode)
+	{
+		auto time = std::make_shared<TimeUI>();
+		time->Init();
+		time->SetName("TimeUI");
+		m_objList.push_back(time);
+
 		auto score = std::make_shared<ScoreUI>();
 		score->Init();
 		score->SetName("ScoreUI");
 		score->SetPlayer(player);
 		m_objList.push_back(score);
 
-		auto bonus = std::make_shared<BonusUI>();
-		bonus->Init();
-		bonus->SetName("BonusUI");
-		bonus->SetPlayer(player);
-		m_objList.push_back(bonus);
+		auto indicator = std::make_shared<DamageIndicatorUI>();
+		indicator->Init();
+		indicator->SetPlayer(player);
+		SceneManager::Instance().AddObject(indicator);
+	}
 
+	{
 		auto reticle = std::make_shared<Reticle>();
 		reticle->Init();
 		reticle->SetName("Reticle");
@@ -287,13 +305,9 @@ void GameScene::Start()
 		reportUI->Init();
 		reportUI->SetPlayer(player);
 		m_objList.push_back(reportUI);
-
-		auto indicator = std::make_shared<DamageIndicatorUI>();
-		indicator->Init();
-		indicator->SetPlayer(player);
-		SceneManager::Instance().AddObject(indicator);
 	}
 
+	if (!m_isTutorialMode)
 	{
 		m_gameStateUI = std::make_shared<GameStateUI>();
 		m_gameStateUI->Init();
@@ -326,11 +340,49 @@ void GameScene::Start()
 		SceneManager::Instance().AddObject(deliveryEffect);
 	}
 
-	DamageDirector::SpawnInitialDamage(3);
+	// チュートリアル中は初期損壊なし
+	if (!m_isTutorialMode)
+	{
+		DamageDirector::SpawnInitialDamage(3);
+	}
+
+	if (m_isTutorialMode)
+	{
+		SetGameUpdate(true);
+		SetGameState(GameState::Playing);
+
+		auto tutorialUI = std::make_shared<TutorialUI>();
+		tutorialUI->Init();
+		tutorialUI->SetName("TutorialUI");
+		m_objList.push_back(tutorialUI);
+
+		auto controller = std::make_shared<TutorialController>();
+		controller->Init();
+		controller->SetName("TutorialController");
+		controller->SetPlayer(player);
+
+		for (const auto& neighbor : SceneManager::Instance().FindObjects<Neighbor>())
+		{
+			controller->SetNeighbor(neighbor);
+		}
+
+		for (const auto& police : SceneManager::Instance().FindObjects<Police>())
+		{
+			controller->SetPolice(police);
+		}
+
+		controller->SetUI(tutorialUI);
+		m_objList.push_back(controller);
+
+		controller->StartTutorial();
+	}
 }
 
 void GameScene::Init()
 {
+	m_isTutorialMode = SceneManager::Instance().IsTutorialRequested();
+	SceneManager::Instance().SetRequestTutorial(false);
+
 	m_spGameCamera = std::make_shared<FPSCamera>();
 
 	m_spGameCamera->Init();

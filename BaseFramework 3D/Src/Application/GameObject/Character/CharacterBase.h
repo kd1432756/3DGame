@@ -67,7 +67,7 @@ public:
 	int CountDangerousItems() const;
 	int ConfiscateDangerousItems();
 
-	// 選択スロット変更（Player=手持ちモデル更新 / Neighbor=ItemData更新）
+	// 選択スロット変更（Player: 手持ちモデル更新 / Neighbor: ItemData更新）
 	virtual void SelectInventory(int index) { m_inventory.SelectIndex(index); }
 
 	bool IsArrested() const { return m_isArrested; }
@@ -85,7 +85,7 @@ public:
 	bool IsRestrained() const { return m_isRestrained; }
 	void SetRestrained(bool isRestrained) { m_isRestrained = isRestrained; }
 
-	// 妨害中（プレイヤー側。警察の追跡対象から外す）
+	// 妨害中（Player: 警察の追跡対象から外す）
 	bool IsHindering() const { return m_isHindering; }
 	void SetHindering(bool isHindering) { m_isHindering = isHindering; }
 

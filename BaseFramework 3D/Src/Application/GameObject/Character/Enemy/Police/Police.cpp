@@ -28,22 +28,13 @@ void Police::Init()
 		KdCollider::TypeEditor
 	);
 
-	//============================================================
-	// Emote Icon
-	//============================================================
-
+	// EmoteIcon
 	InitEmoteIcon();
 
-	//============================================================
 	// Perception
-	//============================================================
-
 	m_perceptionTimer = KdRandom::GetInt(0, 11) / 60.0f;
 
-	//============================================================
 	// State
-	//============================================================
-
 	ApplyStateSettings();
 
 	ChangeState(State::Return);
@@ -51,6 +42,7 @@ void Police::Init()
 
 void Police::Release() const
 {
+	// コーンライトを消す
 	KdShaderManager::Instance().WorkAmbientController().AddConeLight(
 		{},
 		0.0f,
@@ -109,6 +101,7 @@ void Police::UpdateExtra() const
 
 	const Math::Vector3 forward = GetFacingDir();
 
+	// コーンライト
 	KdShaderManager::Instance().WorkAmbientController().AddConeLight(
 		Math::Vector3{ 3,0,0 },
 		kSightDistance* m_sceneScale,
@@ -129,6 +122,7 @@ void Police::UpdateTimers()
 
 void Police::UpdatePerception()
 {
+	// 近く情報リセット
 	m_senseValid = false;
 	m_senseTarget.reset();
 	m_senseSound = false;
@@ -139,6 +133,7 @@ void Police::UpdatePerception()
 	if (m_perceptionTimer > 0.0f) return;
 	m_perceptionTimer = kPerceptionInterval;
 
+	// 調べる
 	m_senseValid = true;
 	ScanSurroundings();
 }
@@ -152,7 +147,7 @@ void Police::UpdatePatrol()
 		return;
 	}
 
-	if (m_investigateCooldown <= 0.0f && DetectDamageSound())
+	if (!m_isTutorialMode && m_investigateCooldown <= 0.0f && DetectDamageSound())
 	{
 		ChangeState(State::Investigate);
 		return;
@@ -174,10 +169,7 @@ void Police::UpdateChase()
 		return;
 	}
 
-	//============================================================
 	// すでに連行中なら追跡を終了
-	//============================================================
-
 	if (target->IsArrested())
 	{
 		m_wpTarget.reset();
@@ -188,10 +180,7 @@ void Police::UpdateChase()
 		return;
 	}
 
-	//============================================================
 	// 逮捕対象でないなら追跡終了
-	//============================================================
-
 	if (!m_chasingForCrime && !IsWanted(target))
 	{
 		m_wpTarget.reset();
@@ -200,10 +189,7 @@ void Police::UpdateChase()
 		return;
 	}
 
-	//============================================================
 	// 確保判定
-	//============================================================
-
 	if (CanArrestTarget(target))
 	{
 		m_wpArrested = target;
@@ -212,10 +198,7 @@ void Police::UpdateChase()
 		return;
 	}
 
-	//============================================================
 	// 追跡判定
-	//============================================================
-
 	const bool visible = CanSeeTarget(target);
 
 	if (visible)
@@ -238,10 +221,7 @@ void Police::UpdateChase()
 		}
 	}
 
-	//============================================================
 	// Path更新
-	//============================================================
-
 	m_pathUpdateTimer += 1.0f / 60.0f;
 
 	if (m_navPath.empty() || m_pathUpdateTimer >= kPathUpdateInterval)
@@ -251,10 +231,7 @@ void Police::UpdateChase()
 		FindChasePath(visible);
 	}
 
-	//============================================================
-	// NavMesh Pathを進む
-	//============================================================
-
+	// Pathを進む
 	if (FollowNavPath() != MoveResult::Arrived)
 	{
 		if (visible)
@@ -277,10 +254,7 @@ void Police::UpdateArrest()
 		return;
 	}
 
-	//============================================================
 	// 相手の方を向く
-	//============================================================
-
 	Math::Vector3 dir = target->GetPos() - m_pos;
 	dir.y = 0.0f;
 
@@ -290,10 +264,7 @@ void Police::UpdateArrest()
 		RotateToMoveDirection(dir);
 	}
 
-	//============================================================
 	// 確保時間
-	//============================================================
-
 	m_arrestTimer += 1.0f / 60.0f;
 
 	if (m_arrestTimer < kArrestTime)
@@ -303,10 +274,7 @@ void Police::UpdateArrest()
 
 	m_arrestTimer = 0.0f;
 
-	//============================================================
-	// 確保確定 → 連行開始
-	//============================================================
-
+	// 確保から連行開始
 	const Math::Vector3 pos = m_pos + Math::Vector3{ 0,GetScale().y * -0.7f,0 };
 	KdEffekseerManager::GetInstance().Play("arrest.efkefc", pos, SceneManager::Instance().GetSceneScale() * 3.0f);
 
@@ -324,10 +292,7 @@ void Police::UpdateEscort()
 		return;
 	}
 
-	//============================================================
-	// 連行相手を警察の背後に追従させる
-	//============================================================
-
+	// 連行相手を警察の背に追従させる
 	const Math::Vector3 backward = -GetFacingDir();
 
 	const float followDist = 1.2f * m_sceneScale;
@@ -337,10 +302,7 @@ void Police::UpdateEscort()
 
 	arrested->SetPos(pos);
 
-	//============================================================
 	// Pathがなければ作る
-	//============================================================
-
 	if (m_navPath.empty())
 	{
 		FindPolicePostPath();
@@ -353,19 +315,13 @@ void Police::UpdateEscort()
 		}
 	}
 
-	//============================================================
 	// 交番へ移動
-	//============================================================
-
 	if (FollowNavPath() != MoveResult::Arrived)
 	{
 		return;
 	}
 
-	//============================================================
-	// 交番に到着 → 没収して解放
-	//============================================================
-
+	// 交番に到着→没収して解放
 	EndEscort(true);
 
 	ChangeState(State::Return);
@@ -373,10 +329,7 @@ void Police::UpdateEscort()
 
 void Police::UpdateLastSeen()
 {
-	//============================================================
 	// Playerを再発見したらChase
-	//============================================================
-
 	if (SearchTarget())
 	{
 		ChangeState(State::Chase);
@@ -386,29 +339,19 @@ void Police::UpdateLastSeen()
 		return;
 	}
 
-	//============================================================
 	// 音が聞こえたら調査
-	//============================================================
-
-	if (m_investigateCooldown <= 0.0f  && DetectDamageSound())
+	if (!m_isTutorialMode && m_investigateCooldown <= 0.0f && DetectDamageSound())
 	{
 		ChangeState(State::Investigate);
 		return;
 	}
 
-	//============================================================
-	// LastSeen Pathがない場合
-	//============================================================
-
+	// Pathがない場合
 	if (m_navPath.empty())
 	{
 		m_navPath = FindNavPath(m_pos, m_lastTargetPos);
 
 		m_navPathIndex = 0;
-				
-		//========================================================
-		// Pathが作れない場合
-		//========================================================
 
 		if (m_navPath.empty())
 		{
@@ -420,28 +363,19 @@ void Police::UpdateLastSeen()
 		}
 	}
 
-	//============================================================
 	// 最後に見た場所へ移動
-	//============================================================
-
 	if (FollowNavPath() == MoveResult::Arrived)
 	{
 		return;
 	}
 
-	//============================================================
 	// 到着したのでSearchへ
-	//============================================================
-
 	ChangeState(State::Search);
 }
 
 void Police::UpdateSearch()
 {
-	//============================================================
 	// Playerを再発見したらChase
-	//============================================================
-
 	if (SearchTarget())
 	{
 		m_searchTimer = 0.0f;
@@ -451,26 +385,16 @@ void Police::UpdateSearch()
 		return;
 	}
 
-	//============================================================
 	// 音が聞こえたら調査
-	//============================================================
-
-	if (m_investigateCooldown <= 0.0f && DetectDamageSound())
+	if (!m_isTutorialMode && m_investigateCooldown <= 0.0f && DetectDamageSound())
 	{
 		ChangeState(State::Investigate);
 		return;
 	}
 
-	//============================================================
-	// Timer
-	//============================================================
-
 	m_searchTimer += 1.0f / 60.0f;
 
-	//============================================================
 	// Search終了
-	//============================================================
-
 	if (m_searchTimer >= kSearchTime)
 	{
 		m_searchTimer = 0.0f;
@@ -486,10 +410,7 @@ void Police::UpdateSearch()
 		return;
 	}
 
-	//============================================================
 	// 見回す
-	//============================================================
-
 	const float swingPeriod = 5.0f;   // 1往復の秒数
 	const float swingAngle = 90.0f;
 
@@ -502,19 +423,13 @@ void Police::UpdateSearch()
 	lookDir.y = 0.0f;
 	lookDir.Normalize();
 
-	//============================================================
 	// 回転
-	//============================================================
-
 	RotateToMoveDirection(lookDir);
 }
 
 void Police::UpdateReturn()
 {
-	//============================================================
 	// Playerを再発見したらChase
-	//============================================================
-
 	if (SearchTarget())
 	{
 		m_searchTimer = 0.0f;
@@ -522,22 +437,16 @@ void Police::UpdateReturn()
 		return;
 	}
 
-	if (m_investigateCooldown <= 0.0f && DetectDamageSound())
+	if (!m_isTutorialMode && m_investigateCooldown <= 0.0f && DetectDamageSound())
 	{
 		ChangeState(State::Investigate);
 		return;
 	}
 
-	//============================================================
-	// Return Pathがない場合
-	//============================================================
-
+	// Pathがない場合
 	if (m_navPath.empty())
 	{
-		//========================================================
-		// 現在位置に一番近いPatrol Node
-		//========================================================
-
+		// 現在位置に一番近いPatrolNode
 		const int nearestNode = FindNearestPatrolNode(m_pos);
 
 		if (nearestNode < 0)
@@ -554,10 +463,7 @@ void Police::UpdateReturn()
 			return;
 		}
 
-		//========================================================
-		// Patrol NodeへNavMeshで移動
-		//========================================================
-
+		// PatrolNodeへNavMeshで移動
 		m_navPath = FindNavPath(m_pos, node->GetPos());
 
 		m_navPathIndex = 0;
@@ -575,19 +481,13 @@ void Police::UpdateReturn()
 		}
 	}
 
-	//============================================================
-	// Patrol Nodeへ移動
-	//============================================================
-
+	// PatrolNodeへ移動
 	if (FollowNavPath() != MoveResult::Arrived)
 	{
 		return;
 	}
 
-	//============================================================
-	// 現在位置に一番近いPatrol Node
-	//============================================================
-
+	// 現在位置に一番近いPatrolNode
 	const int nearestNode = FindNearestPatrolNode(m_pos);
 
 	if (nearestNode >= 0)
@@ -595,10 +495,7 @@ void Police::UpdateReturn()
 		m_currentStartNode = nearestNode;
 	}
 
-	//============================================================
 	// Patrolへ復帰
-	//============================================================
-
 	ChangeState(State::Patrol);
 
 	FindPatrolPath();
@@ -606,10 +503,7 @@ void Police::UpdateReturn()
 
 void Police::UpdateInvestigate()
 {
-	//============================================================
 	// 視認できたらChase
-	//============================================================
-
 	if (SearchTarget())
 	{
 		ChangeState(State::Chase);
@@ -647,10 +541,7 @@ void Police::UpdateInvestigate()
 		return;
 	}
 
-	//============================================================
-	// 到着 → 見回す
-	//============================================================
-
+	// 見回す
 	m_investigateCooldown = 5.0f;
 	ChangeState(State::Search);
 }
@@ -696,10 +587,7 @@ void Police::FindPatrolPath()
 		return;
 	}
 
-	//============================================================
 	// Start Node
-	//============================================================
-
 	int startID = m_currentStartNode;
 
 	// 初回は現在位置に一番近いNode
@@ -713,10 +601,7 @@ void Police::FindPatrolPath()
 		return;
 	}
 
-	//============================================================
 	// Goal候補
-	//============================================================
-
 	std::vector<int> candidates;
 
 	for (const auto& node : nodes)
@@ -741,16 +626,10 @@ void Police::FindPatrolPath()
 		return;
 	}
 
-	//============================================================
 	// ランダムにGoalを選択
-	//============================================================
-
 	const int goalID = candidates[KdRandom::GetInt(0, static_cast<int>(candidates.size()) - 1)];
 
-	//============================================================
 	// A*
-	//============================================================
-
 	m_currentPath =
 		m_pathfinder.FindPath(
 			nodeManager,
@@ -770,10 +649,7 @@ int Police::FindNearestPatrolNode(const Math::Vector3& pos) const
 		return -1;
 	}
 
-	//============================================================
-	// 最近傍Node
-	//============================================================
-
+	// 最近Node
 	int nearestNodeID = -1;
 
 	float nearestDistanceSq = std::numeric_limits<float>::max();
@@ -785,20 +661,14 @@ int Police::FindNearestPatrolNode(const Math::Vector3& pos) const
 			continue;
 		}
 
-		//========================================================
 		// Nodeとの距離
-		//========================================================
-
 		Math::Vector3 diff = node->GetPos() - pos;
 
 		diff.y = 0.0f;
 
 		const float distanceSq = diff.LengthSquared();
 
-		//========================================================
 		// 最短
-		//========================================================
-
 		if (distanceSq < nearestDistanceSq)
 		{
 			nearestDistanceSq = distanceSq;
@@ -822,10 +692,7 @@ bool Police::MoveToNextPathNode()
 		return false;
 	}
 
-	//============================================================
 	// 現在のTarget Node
-	//============================================================
-
 	const int nodeID = m_currentPath[m_currentPathIndex];
 
 	const auto node = AStarNodeManager::Instance().FindNode(nodeID);
@@ -835,52 +702,34 @@ bool Police::MoveToNextPathNode()
 		return false;
 	}
 
-	//============================================================
 	// Nodeへの方向
-	//============================================================
-
 	Math::Vector3 dir = node->GetPos() - m_pos;
 
 	dir.y = 0.0f;
 
-	//============================================================
 	// 到着
-	//============================================================
-
 	const float arriveDistance = 0.2f * m_sceneScale;
 
 	if (dir.LengthSquared() <= arriveDistance * arriveDistance)
 	{
 		m_currentPathIndex++;
 
-		//========================================================
 		// Pathの途中
-		//========================================================
-
 		if (m_currentPathIndex < static_cast<int>(m_currentPath.size()))
 		{
 			return true;
 		}
 
-		//========================================================
 		// Patrol Point到着
-		//========================================================
-
 		m_currentStartNode = m_currentPath.back();
 
-		//========================================================
 		// 次のPathを探索
-		//========================================================
-
 		FindPatrolPath();
 
 		return true;
 	}
 
-	//============================================================
 	// 移動
-	//============================================================
-
 	SetMoveDirection(dir);
 
 	return true;
@@ -895,21 +744,11 @@ void Police::FindChasePath(bool visible)
 		return;
 	}
 
-	//============================================================
 	// target位置
-	//============================================================
-
 	const Math::Vector3 goal = visible ? target->GetPos() : m_lastTargetPos;
 
-	//============================================================
-	// NavMesh Path探索
-	//============================================================
-
+	// Path探索
 	m_navPath = FindNavPath(m_pos, goal);
-
-	//============================================================
-	// Path開始
-	//============================================================
 
 	m_navPathIndex = 0;
 }
@@ -979,6 +818,7 @@ bool Police::SearchTarget()
 	const auto character = m_senseTarget.lock();
 	if (!character) return false;
 
+	// ターゲット情報
 	m_wpTarget = character;
 	m_chasingForCrime = character->IsDamaging() || character->IsSuspicious();
 	m_lastTargetPos = character->GetPos();
@@ -993,10 +833,7 @@ bool Police::CanSeeTarget(const std::shared_ptr<CharacterBase>& target) const
 		return false;
 	}
 
-	//============================================================
 	// 距離
-	//============================================================
-
 	const float searchDistance = kSightDistance * m_sceneScale;
 
 	Math::Vector3 toTarget = target->GetPos() - m_pos;
@@ -1015,19 +852,13 @@ bool Police::CanSeeTarget(const std::shared_ptr<CharacterBase>& target) const
 		return false;
 	}
 
-	//============================================================
 	// Policeの正面方向
-	//============================================================
-
 	Math::Vector3 backward = GetFacingDir();
 
 	backward.y = 0.0f;
 	backward.Normalize();
 
-	//============================================================
 	// Target方向
-	//============================================================
-
 	toTarget.Normalize();
 
 	static const float cosViewAngle = std::cos(DirectX::XMConvertToRadians(kSightAngleDeg / 2.0f));
@@ -1041,10 +872,7 @@ bool Police::CanSeeTarget(const std::shared_ptr<CharacterBase>& target) const
 		return false;
 	}
 
-	//============================================================
-	// Ray
-	//============================================================
-
+	// レイをとばす
 	KdCollider::RayInfo ray;
 
 	ray.m_type = KdCollider::TypeGround | KdCollider::TypeBump;
@@ -1067,10 +895,7 @@ bool Police::CanSeeTarget(const std::shared_ptr<CharacterBase>& target) const
 
 	ray.m_range = rayDistance;
 
-	//============================================================
-	// Ray判定
-	//============================================================
-
+	// レイ判定
 	std::list<KdCollider::CollisionResult> retRayList;
 
 	for (const auto& obj : SceneManager::Instance().GetObjList())
@@ -1083,7 +908,6 @@ bool Police::CanSeeTarget(const std::shared_ptr<CharacterBase>& target) const
 		
 		obj->Intersects(ray, &retRayList);
 
-		// 遮蔽物あり
 		if (!retRayList.empty()) return false;
 	}
 
@@ -1092,11 +916,17 @@ bool Police::CanSeeTarget(const std::shared_ptr<CharacterBase>& target) const
 
 bool Police::CanArrestTarget(const std::shared_ptr<CharacterBase>& target) const
 {
+	if (m_isTutorialMode)
+	{
+		return false;
+	}
+
 	if (!target)
 	{
 		return false;
 	}
 
+	// 連行されていない
 	if (target->IsArrested())
 	{
 		return false;
@@ -1112,6 +942,7 @@ bool Police::CanArrestTarget(const std::shared_ptr<CharacterBase>& target) const
 
 void Police::BeginEscort(const std::shared_ptr<CharacterBase>& target)
 {
+	// 連行処理
 	target->OnArrested(std::dynamic_pointer_cast<Police>(shared_from_this()));
 
 	m_wpTarget.reset();
@@ -1129,9 +960,11 @@ void Police::EndEscort(bool confiscate)
 	{
 		if (confiscate)
 		{
+			// 没収
 			arrested->ConfiscateDangerousItems();
 		}
 
+		// 解放処理
 		arrested->OnReleased();
 	}
 
@@ -1150,6 +983,7 @@ void Police::FindPolicePostPath()
 
 	const Math::Vector3 policeStationPos = policeStation->GetPos();
 
+	// パス検索
 	m_navPath = FindNavPath(m_pos, policeStationPos);
 
 	m_navPathIndex = 0;

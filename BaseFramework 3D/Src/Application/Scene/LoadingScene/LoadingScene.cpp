@@ -47,7 +47,7 @@ void LoadingScene::Event()
 	//------------------------------------------------------------
 	// NavMesh 前処理
 	//------------------------------------------------------------
-		
+
 	if (m_loadStep == LoadStep::NavMeshStart)
 	{
 		m_loadingUI->SetCurrentPath("NavMesh");
@@ -175,17 +175,17 @@ void LoadingScene::Event()
 		{
 			m_loadFinished = true;
 
-			SceneManager::Instance().SetNextScene(
-				SceneManager::SceneType::Game
-			);
+			SceneManager::Instance().SetNextScene(SceneManager::SceneType::Game);
+			if (!SceneManager::Instance().IsTutorialCompleted())
+			{
+				SceneManager::Instance().SetRequestTutorial(true);
+			}
 		}
 	}
 }
 
 void LoadingScene::Init()
 {
-	SceneManager::Instance().SetSceneScale(0.2f);
-
 	m_loadStep = LoadStep::AStarNode;
 
 	m_modelIndex = 0;

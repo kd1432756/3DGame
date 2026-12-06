@@ -133,6 +133,13 @@ public :
 	StageData GetStageData(StageType type) const;
 	StageType GetStageType() const { return m_stageType; }
 
+	// チュートリアル
+	void SetRequestTutorial(bool request) { m_tutorialRequested = request; }
+	bool IsTutorialRequested() const { return m_tutorialRequested; }
+
+	bool IsTutorialCompleted() const { return m_tutorialCompleted; }
+	void MarkTutorialCompleted() { m_tutorialCompleted = true; }
+
 private :
 
 	// マネージャーの初期化
@@ -169,6 +176,11 @@ private :
 	float m_sceneScale = 1.0f;
 
 	StageType m_stageType = StageType::Stage1;
+
+	// チュートリアル
+	bool m_tutorialRequested = false;
+	bool m_tutorialCompleted = false;
+
 private:
 
 	SceneManager() { Init(); }

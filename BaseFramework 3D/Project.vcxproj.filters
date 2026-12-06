@@ -349,6 +349,12 @@
     <Filter Include="Src\Application\GameObject\UI\DamageDirectionUI">
       <UniqueIdentifier>{61b2674b-c991-4b75-9da3-efe5071d38a8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Src\Application\System\Tutorial">
+      <UniqueIdentifier>{c5abaf6f-1224-4365-9e79-4267422b29a6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Src\Application\GameObject\UI\TutorialUI">
+      <UniqueIdentifier>{bb7c9214-8c9e-4d38-b97f-c6af55c0ed4c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Pch.h">
@@ -876,6 +882,12 @@
     <ClInclude Include="Src\Application\GameObject\UI\HomeDirectionUI\HomeDirectionUI.h">
       <Filter>Src\Application\GameObject\UI\HomeDirectionUI</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Application\System\Tutorial\TutorialController.h">
+      <Filter>Src\Application\System\Tutorial</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Application\GameObject\UI\TutorialUI\TutorialUI.h">
+      <Filter>Src\Application\GameObject\UI\TutorialUI</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -1354,6 +1366,12 @@
     </ClCompile>
     <ClCompile Include="Src\Application\GameObject\UI\HomeDirectionUI\HomeDirectionUI.cpp">
       <Filter>Src\Application\GameObject\UI\HomeDirectionUI</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Application\System\Tutorial\TutorialController.cpp">
+      <Filter>Src\Application\System\Tutorial</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Application\GameObject\UI\TutorialUI\TutorialUI.cpp">
+      <Filter>Src\Application\GameObject\UI\TutorialUI</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

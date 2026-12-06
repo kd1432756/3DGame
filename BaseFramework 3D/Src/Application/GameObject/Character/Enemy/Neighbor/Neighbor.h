@@ -158,6 +158,23 @@ public:
 
 	void OnReleased() override;
 
+	//============================================================
+	// Tutorial
+	//============================================================
+
+	// スクリプト制御
+	void SetScriptedMode(bool scripted);
+
+	// 指定した座標へ歩かせる
+	void ForceWalkTo(const Math::Vector3& pos);
+
+	// 指定した物をいたずらさせる
+	bool ForcePrankTarget(const std::shared_ptr<InteractiveObject>& target, const std::string& itemPath);
+
+	void SetPrankCooldown(float seconds) { m_prankCooldownTimer = seconds; }
+
+	void CancelPrank();
+
 protected:
 
 	//============================================================
@@ -257,6 +274,9 @@ private:
 	MoveResult MoveToTaskDestination(const std::shared_ptr<LocationPoint>& destPoint);
 
 	MoveResult MoveToPrankTarget();
+
+	// スクリプト位置移動
+	void UpdateScriptedWalk();
 
 	//============================================================
 	// Animation
@@ -407,6 +427,16 @@ private:
 	static constexpr float kPrankCooldownMax = 25.0f;	// 朝のクールダウン
 	static constexpr float kPrankCooldownMin = 8.0f;	// 夜のクールダウン
 
+
+	//============================================================
+	// Tutorial
+	//============================================================
+
+	bool m_isScripted = false;
+
+	bool m_hasScriptedDest = false;
+	Math::Vector3 m_scriptedDestPos = Math::Vector3::Zero;
+
 	//============================================================
 	// 処理負荷	
 	//============================================================
@@ -419,47 +449,5 @@ private:
 	static constexpr int kMaxPathCandidates = 5;
 
 
-private:
-
-	// デバッグ用スナップショット
-	struct DebugInfo
-	{
-		// Utility
-		float taskUtility = 0.0f;
-		float searchItemUtility = 0.0f;
-		float prankUtility = 0.0f;
-
-		// 現在のState
-		std::string stateName = "None";
-		std::string actionName = "None";
-
-		std::string taskDestinationName = "None";
-		bool hasTaskDestination = false;
-		float taskDestinationDistance = 0.0f;
-		std::string taskMoveStatus = "Idle";
-
-		// Prank候補の探索ログ
-		struct PrankLog
-		{
-			std::string itemPath;
-			std::string targetName;
-			bool canNPCUse = false;
-			float distanceSq = 0.0f;
-			float utility = 0.0f;
-			bool selected = false;
-		};
-		std::vector<PrankLog> prankCandidateLog;
-
-		// 選ばれた結果
-		std::string bestPrankTarget = "None";
-	};
-
-	DebugInfo m_debugInfo;
-
-
-public:
-
-	void DrawDebugUI() override;
-	const DebugInfo& GetDebugInfo() const { return m_debugInfo; }
 
 };

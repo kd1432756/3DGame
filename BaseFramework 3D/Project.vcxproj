@@ -349,6 +349,7 @@
     <ClInclude Include="Src\Application\GameObject\UI\TextPopupUI\TextPopupUI.h" />
     <ClInclude Include="Src\Application\GameObject\UI\TimeUI\TimeUI.h" />
     <ClInclude Include="Src\Application\GameObject\UI\TitleUI\TitleUI.h" />
+    <ClInclude Include="Src\Application\GameObject\UI\TutorialUI\TutorialUI.h" />
     <ClInclude Include="Src\Application\GameObject\UI\UIBase\UIBase.h" />
     <ClInclude Include="Src\Application\main.h" />
     <ClInclude Include="Src\Application\Scene\BaseScene\BaseScene.h" />
@@ -394,6 +395,7 @@
     <ClInclude Include="Src\Application\System\SkillCheck\SkillCheckBase.h" />
     <ClInclude Include="Src\Application\System\SkillCheck\SkillCheckFactory.h" />
     <ClInclude Include="Src\Application\System\Stage\StageConst.h" />
+    <ClInclude Include="Src\Application\System\Tutorial\TutorialController.h" />
     <ClInclude Include="Src\Application\System\Usable\Usable.h" />
     <ClInclude Include="Src\Framework\Direct3D\KdMaterial.h" />
     <ClInclude Include="Src\Framework\Direct3D\Polygon\KdPolygon.h" />
@@ -520,6 +522,7 @@
     <ClCompile Include="Src\Application\GameObject\UI\TextPopupUI\TextPopupUI.cpp" />
     <ClCompile Include="Src\Application\GameObject\UI\TimeUI\TimeUI.cpp" />
     <ClCompile Include="Src\Application\GameObject\UI\TitleUI\TitleUI.cpp" />
+    <ClCompile Include="Src\Application\GameObject\UI\TutorialUI\TutorialUI.cpp" />
     <ClCompile Include="Src\Application\GameObject\UI\UIBase\UIBase.cpp" />
     <ClCompile Include="Src\Application\main.cpp" />
     <ClCompile Include="Src\Application\Scene\BaseScene\BaseScene.cpp" />
@@ -559,6 +562,7 @@
     <ClCompile Include="Src\Application\System\SkillCheck\ShrinkRing\SkillCheckShrinkRing.cpp" />
     <ClCompile Include="Src\Application\System\SkillCheck\SkillCheckBase.cpp" />
     <ClCompile Include="Src\Application\System\SkillCheck\SkillCheckFactory.cpp" />
+    <ClCompile Include="Src\Application\System\Tutorial\TutorialController.cpp" />
     <ClCompile Include="Src\Framework\Direct3D\KdMaterial.cpp">
       <SubType>
       </SubType>

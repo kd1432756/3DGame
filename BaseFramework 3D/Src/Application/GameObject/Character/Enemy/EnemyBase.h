@@ -126,7 +126,7 @@ private:
 	void UpdateStuck(bool wantMove, float movedDist);
 	void ResetStuck() { m_stuckTimer = 0.0f; }
 
-	bool m_hitCharacter = false;   // このフレームにキャラに押し戻されたか
+	bool m_hitCharacter = false;	// このフレームにキャラに押し戻されたか
 	float m_stuckTimer = 0.0f;
 
 	bool m_isGhost = false;
@@ -134,16 +134,16 @@ private:
 	float m_ghostCooldown = 0.0f;
 
 	// パラメータ
-	static constexpr float kStuckToGhostTime = 2.0f;    // 詰まりがこの秒数続いたらゴースト化
-	static constexpr float kStuckMoveRatio = 0.3f;      // 期待移動量のこの割合未満なら「進めていない」
-	static constexpr float kGhostMinTime= 1.5f;        // ゴースト最低継続時間
-	static constexpr float kGhostCooldownTime = 3.0f;   // 復帰後、再ゴースト化までの時間
-	static constexpr float kMaxCharaPush = 0.15f;       // 1フレームのキャラ押し出し上限
+	static constexpr float kStuckToGhostTime = 2.0f;
+	static constexpr float kStuckMoveRatio = 0.3f;
+	static constexpr float kGhostMinTime= 1.5f;		// ゴースト最低継続時間
+	static constexpr float kGhostCooldownTime = 3.0f;
+	static constexpr float kMaxCharaPush = 0.15f;	// キャラ押し出し上限
 
 	float m_blockedTimer = 0.0f;
 	float m_repathCooldown = 0.0f;
 	bool m_needRepath = false;
 
-	static constexpr float kStuckToRepathTime = 0.5f;   // この時間進めなければ再探索
-	static constexpr float kRepathCooldownTime = 1.0f;  // 再探索の連発防止
+	static constexpr float kStuckToRepathTime = 0.5f;	// この時間進めなければ再探索
+	static constexpr float kRepathCooldownTime = 1.0f;	// 再探索の連発防止
 };

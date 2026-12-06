@@ -50,4 +50,6 @@ private:
 	GameState m_state = GameState::Ready;
 
 	std::shared_ptr<GameStateUI> m_gameStateUI;
+
+	bool m_isTutorialMode = false;
 };

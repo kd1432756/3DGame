@@ -2,6 +2,7 @@
 
 #include "../../../Scene/SceneManager.h"
 #include "../../../Scene/CameraManager/CameraManager.h"
+#include "../../../Scene/GameScene/GameScene.h"
 
 void TitleUI::Init()
 {
@@ -15,7 +16,7 @@ void TitleUI::Init()
 	}
 
 	m_buttons[BtnStart] = { Math::Vector2{ 0.0f,  -80.0f }, Math::Vector2{ 190.0f, 50.0f }, " Play",  FontID::FutureNormal64 };
-	m_buttons[BtnHowTo] = { Math::Vector2{ 0.0f, -180.0f }, Math::Vector2{ 270.0f, 50.0f }, " How To", FontID::FutureNormal64 };
+	m_buttons[BtnTutorial] = { Math::Vector2{ 0.0f, -180.0f }, Math::Vector2{ 360.0f, 50.0f }, " Tutorial", FontID::FutureNormal64 };
 	m_buttons[BtnExit] = { Math::Vector2{ 0.0f, -280.0f }, Math::Vector2{ 160.0f, 50.0f }, " Quit",   FontID::FutureNormal64 };
 
 	auto load = [](const char* name)
@@ -86,13 +87,29 @@ void TitleUI::Update()
 	if (trigger && m_buttons[BtnStart].hover)
 	{
 		SceneManager::Instance().SetStage(SceneManager::StageType::Stage1);
+		SceneManager::Instance().SetSceneScale(0.2f);
+
+		// 初回はチュートリアルから始める
+		if (!SceneManager::Instance().IsTutorialCompleted())
+		{
+			SceneManager::Instance().SetStage(SceneManager::StageType::Stage3);
+			SceneManager::Instance().SetSceneScale(0.5f);
+
+			SceneManager::Instance().SetRequestTutorial(true);
+		}
+
 		StartFadeOut();
 		return;
 	}
 
-	if (trigger && m_buttons[BtnHowTo].hover)
+	if (trigger && m_buttons[BtnTutorial].hover)
 	{
-		m_showHowTo = true;
+		// チュートリアルから始める
+		SceneManager::Instance().SetStage(SceneManager::StageType::Stage3);
+		SceneManager::Instance().SetSceneScale(0.5f);
+
+		SceneManager::Instance().SetRequestTutorial(true);
+		StartFadeOut();
 		return;
 	}
 
