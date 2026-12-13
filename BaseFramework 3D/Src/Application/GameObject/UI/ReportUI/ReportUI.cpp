@@ -48,7 +48,7 @@ void ReportUI::DrawSprite()
 		keyColor = { 0.3f, 0.3f, 0.3f, 1.0f };
 	}
 
-	sprite.DrawTex(&m_texKeyR, kPosX, keyPosY, kKeySize, kKeySize,
+	sprite.DrawTex(&m_texKeyR, kPosX, keyPosY, static_cast<int>(kKeySize), static_cast<int>(kKeySize),
 		nullptr, &keyColor, centerPivot);
 
 	// アイコン

@@ -3,7 +3,7 @@
 class Police;
 
 class InteractiveObject;
-class InteractiveAction;
+struct InteractiveAction;
 
 #include "../Object/StaticMeshObject/Ground/Ground.h"
 
@@ -45,8 +45,7 @@ public:
 	}
 
 	// いたずらされた
-	virtual void OnObjectDamaged(const std::shared_ptr<InteractiveObject>& object, 
-		const InteractiveAction& action){}
+	virtual void OnObjectDamaged(const std::shared_ptr<InteractiveObject>&, const InteractiveAction&){}
 
 	// 警察に確保された
 	virtual void OnArrested(const std::shared_ptr<Police>& police);

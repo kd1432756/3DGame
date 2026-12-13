@@ -54,7 +54,7 @@ void AssetBrowserWindow::DrawDirectory(const std::string& path)
 
 			if (ImGui::BeginDragDropSource())
 			{
-				std::string path = entry.path().string();
+				const std::string path = entry.path().string();
 
 				if (entry.path().extension() == ".item")
 				{

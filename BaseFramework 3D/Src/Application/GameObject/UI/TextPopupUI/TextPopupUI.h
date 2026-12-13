@@ -23,7 +23,7 @@ protected:
 
 	//  dt : 1フレームの時間,
 	//  t  : 経過割合 (0〜1)
-	virtual void OnUpdate(float dt, float t) {}
+	virtual void OnUpdate(float, float) {}
 
 	std::string   m_text;
 	Math::Vector2 m_pos = {};

@@ -136,28 +136,22 @@ std::shared_ptr<KdGameObject> SceneManager::DuplicateObject(std::shared_ptr<KdGa
 
 	std::string baseName = src->GetName();
 
-	size_t underPos =
-		baseName.find_last_of('_');
+	size_t underPos = baseName.find_last_of('_');
 
 	if (underPos != std::string::npos)
 	{
 		try
 		{
-			std::stoi(
-				baseName.substr(underPos + 1));
+			static_cast<void>(std::stoi(baseName.substr(underPos + 1)));
 
-			baseName =
-				baseName.substr(0, underPos);
+			baseName = baseName.substr(0, underPos);
 		}
 		catch (...)
 		{
 		}
 	}
 
-	auto obj =
-		CreateObject(
-			src->GetTypeName(),
-			baseName);
+	auto obj = CreateObject(src->GetTypeName(), baseName);
 
 	if (!obj)
 	{

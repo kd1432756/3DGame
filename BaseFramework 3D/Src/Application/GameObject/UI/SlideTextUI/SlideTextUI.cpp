@@ -13,7 +13,7 @@ void SlideTextUI::Init()
 	m_pos.y = kPosY;
 }
 
-void SlideTextUI::OnUpdate(float dt, float t)
+void SlideTextUI::OnUpdate(float, float)
 {
 	const float e = m_elapsedTime;
 

@@ -38,7 +38,7 @@ void Window::Init()
 	StaticMeshObject::Init();
 }
 
-void Window::OnAction(const InteractiveAction& action, const std::shared_ptr<Player>& player)
+void Window::OnAction(const InteractiveAction&, const std::shared_ptr<Player>&)
 {
 	KdEffekseerManager::GetInstance().Play("interact.efkefc", m_pos, SceneManager::Instance().GetSceneScale() * 3.0f);
 

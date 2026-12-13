@@ -40,7 +40,7 @@ void Flower::Init()
 	StaticMeshObject::Init();
 }
 
-void Flower::OnAction(const InteractiveAction& action, const std::shared_ptr<Player>& player)
+void Flower::OnAction(const InteractiveAction&, const std::shared_ptr<Player>&)
 {
 	KdEffekseerManager::GetInstance().Play("interact.efkefc", m_pos, SceneManager::Instance().GetSceneScale() * 3.0f);
 

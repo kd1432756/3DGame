@@ -209,8 +209,8 @@ void GameScene::Start()
 		scale);
 
 	char buf[256];
-	sprintf_s(buf, "object = %d\n",
-		SceneManager::Instance().GetObjList().size());
+	int listSize = static_cast<int>(SceneManager::Instance().GetObjList().size());
+	sprintf_s(buf, "object = %d\n",	listSize);
 	OutputDebugStringA(buf);
 
 	FootstepSystem::Instance().Init();

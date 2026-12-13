@@ -110,7 +110,7 @@ void HierarchyWindow::DrawObject(const std::shared_ptr<KdGameObject>& obj, std::
 
 		if (ImGui::MenuItem("Duplicate"))
 		{
-			SceneManager::Instance().DuplicateObject(obj);
+			static_cast<void>(SceneManager::Instance().DuplicateObject(obj));
 		}
 
 		if (ImGui::MenuItem("Delete"))

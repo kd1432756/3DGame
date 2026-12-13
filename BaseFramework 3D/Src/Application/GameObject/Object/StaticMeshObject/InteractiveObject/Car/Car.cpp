@@ -89,7 +89,7 @@ void Car::Update()
 	}
 }
 
-void Car::OnAction(const InteractiveAction& action, const std::shared_ptr<Player>& player)
+void Car::OnAction(const InteractiveAction&, const std::shared_ptr<Player>&)
 {
 	KdEffekseerManager::GetInstance().Play("interact.efkefc", m_pos, SceneManager::Instance().GetSceneScale() * 10.0f);
 

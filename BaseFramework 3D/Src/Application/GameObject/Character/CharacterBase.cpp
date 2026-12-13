@@ -408,7 +408,7 @@ int CharacterBase::ConfiscateDangerousItems()
 	return removed;
 }
 
-void CharacterBase::OnArrested(const std::shared_ptr<Police>& police)
+void CharacterBase::OnArrested(const std::shared_ptr<Police>&)
 {
 	m_isArrested = true;
 

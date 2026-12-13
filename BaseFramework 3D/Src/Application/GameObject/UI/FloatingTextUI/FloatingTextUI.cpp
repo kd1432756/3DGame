@@ -7,7 +7,7 @@ FloatingTextUI::FloatingTextUI()
 	m_color = { 1.0f, 0.78f, 0.10f, 1.0f };
 }
 
-void FloatingTextUI::OnUpdate(float dt, float t)
+void FloatingTextUI::OnUpdate(float, float t)
 {
 	m_pos.y += 0.5f;
 

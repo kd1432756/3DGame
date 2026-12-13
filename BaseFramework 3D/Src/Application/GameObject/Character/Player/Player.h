@@ -122,7 +122,7 @@ public:
 
 	int GetDamagedCount() const
 	{
-		return m_neglected.size();
+		return static_cast<int>(m_neglected.size());
 	}
 	void AddDamageTarget(const std::shared_ptr<InteractiveObject>& obj);
 	void SetDamageUI(const std::shared_ptr<DamageDirectionUI>& ui)

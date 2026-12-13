@@ -1326,7 +1326,7 @@ bool Neighbor::FindBestPrankCandidate(PrankCandidate& outCandidate)
 		const PathInfo& info = it->second;
 
 		// Utillity評価
-		float utility = EvaluatePrankCandidate(c.target, *c.itemData, info.distance);
+		float utility = EvaluatePrankCandidate(c.target, info.distance);
 
 		// 多少ばらつかせる
 		utility += KdRandom::GetFloat(0.0f, 5.0f);
@@ -1352,7 +1352,6 @@ bool Neighbor::FindBestPrankCandidate(PrankCandidate& outCandidate)
 
 float Neighbor::EvaluatePrankCandidate(
 	const std::shared_ptr<InteractiveObject>& target,
-	const ItemData& itemData,
 	float pathDistance) const
 {
 	if (!target)

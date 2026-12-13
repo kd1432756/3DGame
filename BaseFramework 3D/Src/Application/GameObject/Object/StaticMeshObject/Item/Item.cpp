@@ -271,7 +271,7 @@ void Item::ResolveCollision()
 	}
 
 	float maxOverlap = 0.0f;
-	bool hit = false;
+
 	Math::Vector3 hitDir;	
 
 	for (auto& ret : retSphereList)

@@ -40,7 +40,7 @@ void PaintCan::Init()
 	StaticMeshObject::Init();
 }
 
-void PaintCan::OnAction(const InteractiveAction& action, const std::shared_ptr<Player>& player)
+void PaintCan::OnAction(const InteractiveAction&, const std::shared_ptr<Player>&)
 {
 	KdEffekseerManager::GetInstance().Play("interact.efkefc", m_pos, SceneManager::Instance().GetSceneScale() * 1.0f);
 

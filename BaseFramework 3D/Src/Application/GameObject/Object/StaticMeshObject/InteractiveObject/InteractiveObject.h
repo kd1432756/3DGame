@@ -92,7 +92,7 @@ public:
 protected:
 
 	// 状態が変わった後の処理
-	virtual void OnAction(const InteractiveAction& action, const std::shared_ptr<Player>& player)
+	virtual void OnAction(const InteractiveAction&, const std::shared_ptr<Player>&)
 	{}
 
 	// アクション登録
@@ -100,7 +100,7 @@ protected:
 
 	const InteractiveAction* FindAction(const std::shared_ptr<Player>& player) const;
 
-	const InteractiveAction* FindNPCAction(const ItemData& item, const std::string& npcName) const;
+	const InteractiveAction* FindNPCAction(const ItemData&, const std::string&) const;
 
 	const InteractiveAction* FindNPCBareAction(const std::string& npcName) const;
 	void ExecuteNPCAction(const InteractiveAction& action, const std::shared_ptr<Neighbor>& npc);

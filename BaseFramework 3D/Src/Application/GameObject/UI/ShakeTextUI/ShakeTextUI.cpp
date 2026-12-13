@@ -7,7 +7,7 @@ ShakeTextUI::ShakeTextUI()
 	m_color = { 1.0f, 0.12f, 0.08f, 1.0f };
 }
 
-void ShakeTextUI::OnUpdate(float dt, float t)
+void ShakeTextUI::OnUpdate(float, float t)
 {
 	// 回転揺れ(６割り超えたら緩める)
 	if (t < 0.6f)

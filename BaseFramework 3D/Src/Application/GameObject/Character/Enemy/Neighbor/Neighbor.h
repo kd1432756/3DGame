@@ -253,7 +253,6 @@ private:
 
 	float EvaluatePrankCandidate(
 		const std::shared_ptr<InteractiveObject>& target,
-		const ItemData& itemData,
 		float pathDistance) const;
 
 	bool SelectPrankCandidate(const PrankCandidate& candidate);

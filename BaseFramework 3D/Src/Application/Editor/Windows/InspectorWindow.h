@@ -19,7 +19,7 @@ public:
 
 private:
 
-	void DrawTransform(std::shared_ptr<KdGameObject>& obj) {}
+	void DrawTransform(std::shared_ptr<KdGameObject>&) {}
 
 	void DrawStaticMesh(std::shared_ptr<StaticMeshObject> obj);
 	void DrawItem(std::shared_ptr<Item> obj);

@@ -45,7 +45,7 @@ void InteractiveObject::DrawBright()
 
 	if (!m_spModel) return;
 
-	Math::Color color{ 0.1,0.1,0.1,1 };
+	Math::Color color{ 0.1f ,0.1f ,0.1f ,1.0f };
 	KdShaderManager::Instance().m_StandardShader.DrawModel(
 		*m_spModel,
 		m_mWorld,
@@ -88,9 +88,7 @@ const InteractiveAction* InteractiveObject::FindAction(const std::shared_ptr<Pla
 	return nullptr;
 }
 
-const InteractiveAction* InteractiveObject::FindNPCAction(
-	const ItemData& item,
-	const std::string& npcName) const
+const InteractiveAction* InteractiveObject::FindNPCAction(const ItemData& item, const std::string&) const
 {
 	for (const auto& action : m_actions)
 	{
@@ -105,7 +103,7 @@ const InteractiveAction* InteractiveObject::FindNPCAction(
 	return nullptr;
 }
 
-const InteractiveAction* InteractiveObject::FindNPCBareAction(const std::string& npcName) const
+const InteractiveAction* InteractiveObject::FindNPCBareAction(const std::string&) const
 {
 	for (const auto& action : m_actions)
 	{
@@ -118,7 +116,7 @@ const InteractiveAction* InteractiveObject::FindNPCBareAction(const std::string&
 	return nullptr;
 }
 
-void InteractiveObject::ExecuteNPCAction(const InteractiveAction& action, const std::shared_ptr<Neighbor>& npc)
+void InteractiveObject::ExecuteNPCAction(const InteractiveAction& action, const std::shared_ptr<Neighbor>&)
 {
 	m_state = action.toState;
 

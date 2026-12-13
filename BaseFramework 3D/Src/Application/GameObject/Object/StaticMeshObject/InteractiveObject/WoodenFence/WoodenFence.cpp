@@ -38,7 +38,7 @@ void WoodenFence::Init()
 	StaticMeshObject::Init();
 }
 
-void WoodenFence::OnAction(const InteractiveAction& action, const std::shared_ptr<Player>& player)
+void WoodenFence::OnAction(const InteractiveAction&, const std::shared_ptr<Player>&)
 {
 	KdEffekseerManager::GetInstance().Play("interact.efkefc", m_pos, SceneManager::Instance().GetSceneScale() * 5.0f);
 

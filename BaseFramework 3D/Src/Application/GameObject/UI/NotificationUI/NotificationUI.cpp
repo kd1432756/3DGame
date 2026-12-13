@@ -12,7 +12,7 @@ void NotificationUI::Init()
 	m_pos.x = kStartX;
 }
 
-void NotificationUI::OnUpdate(float dt, float t)
+void NotificationUI::OnUpdate(float, float)
 {
 	m_pos.y += (m_targetY - m_pos.y) * kMoveSpeed;
 

@@ -61,8 +61,8 @@ void MenuUI::DrawPointer() const
 
 	KdShaderManager::Instance().m_spriteShader.DrawTex(
 		m_pointerTex,
-		m_mousePos.x,
-		m_mousePos.y,
+		static_cast<int>(m_mousePos.x),
+		static_cast<int>(m_mousePos.y),
 		nullptr,
 		&white,
 		Math::Vector2{ 0.3f, 0.8f });
