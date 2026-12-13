@@ -6,10 +6,7 @@ std::vector<int> AStarPathfinder::FindPath(
 	int startID,
 	int goalID) const
 {
-	//------------------------------------------------------------
 	// Start / Goal
-	//------------------------------------------------------------
-
 	auto startNode = manager.FindNode(startID);
 
 	auto goalNode = manager.FindNode(goalID);
@@ -19,26 +16,17 @@ std::vector<int> AStarPathfinder::FindPath(
 		return {};
 	}
 
-	//------------------------------------------------------------
 	// StartとGoalが同じ
-	//------------------------------------------------------------
-
 	if (startID == goalID)
 	{
 		return { startID };
 	}
 
-	//------------------------------------------------------------
 	// Open / Closed
-	//------------------------------------------------------------
-
 	std::vector<SearchNode> openList;
 	std::vector<SearchNode> closedList;
 
-	//------------------------------------------------------------
 	// Start Node
-	//------------------------------------------------------------
-
 	SearchNode startSearch;
 
 	startSearch.nodeID = startID;
@@ -57,10 +45,7 @@ std::vector<int> AStarPathfinder::FindPath(
 
 	while (!openList.empty())
 	{
-		//--------------------------------------------------------
 		// F Costが一番小さいNodeを取得
-		//--------------------------------------------------------
-
 		int currentIndex = FindLowestFCostNode(openList);
 
 		if (currentIndex < 0)
@@ -70,16 +55,10 @@ std::vector<int> AStarPathfinder::FindPath(
 
 		SearchNode current = openList[currentIndex];
 
-		//--------------------------------------------------------
 		// Openから削除
-		//--------------------------------------------------------
-
 		openList.erase(openList.begin() + currentIndex);
 
-		//--------------------------------------------------------
 		// Goal到達
-		//--------------------------------------------------------
-
 		if (current.nodeID == goalID)
 		{
 			closedList.push_back(current);
@@ -87,16 +66,10 @@ std::vector<int> AStarPathfinder::FindPath(
 			return BuildPath(closedList, startID, goalID);
 		}
 
-		//--------------------------------------------------------
 		// Closedへ
-		//--------------------------------------------------------
-
 		closedList.push_back(current);
 
-		//--------------------------------------------------------
 		// Current Node
-		//--------------------------------------------------------
-
 		auto currentNode = manager.FindNode(current.nodeID);
 
 		if (!currentNode)
@@ -104,16 +77,10 @@ std::vector<int> AStarPathfinder::FindPath(
 			continue;
 		}
 
-		//--------------------------------------------------------
 		// Connection
-		//--------------------------------------------------------
-
 		for (int nextID : currentNode->GetConnections())
 		{
-			//----------------------------------------------------
 			// 接続先Node
-			//----------------------------------------------------
-
 			auto nextNode = manager.FindNode(nextID);
 
 			if (!nextNode)
@@ -121,31 +88,19 @@ std::vector<int> AStarPathfinder::FindPath(
 				continue;
 			}
 
-			//----------------------------------------------------
 			// Closedなら無視
-			//----------------------------------------------------
-
 			if (FindSearchNode(closedList, nextID))
 			{
 				continue;
 			}
 
-			//----------------------------------------------------
 			// G Cost
-			//----------------------------------------------------
-
 			float newGCost = current.gCost + CalculateGCost(*currentNode, *nextNode);
 
-			//----------------------------------------------------
 			// Openに存在するか
-			//----------------------------------------------------
-
 			SearchNode* openNode = FindSearchNode(openList, nextID);
 
-			//----------------------------------------------------
 			// Openに存在しない
-			//----------------------------------------------------
-
 			if (!openNode)
 			{
 				SearchNode newNode;
@@ -165,10 +120,7 @@ std::vector<int> AStarPathfinder::FindPath(
 				continue;
 			}
 
-			//----------------------------------------------------
 			// 既存より良い経路なら更新
-			//----------------------------------------------------
-
 			if (newGCost < openNode->gCost)
 			{
 				openNode->gCost = newGCost;
@@ -180,10 +132,7 @@ std::vector<int> AStarPathfinder::FindPath(
 		}
 	}
 
-	//------------------------------------------------------------
 	// Pathが見つからなかった
-	//------------------------------------------------------------
-
 	return {};
 }
 
@@ -212,20 +161,14 @@ int AStarPathfinder::FindLowestFCostNode(const std::vector<SearchNode>& openList
 
 		const SearchNode& best = openList[bestIndex];
 
-		//--------------------------------------------------------
 		// F Cost
-		//--------------------------------------------------------
-
 		if (current.fCost < best.fCost)
 		{
 			bestIndex = i;
 			continue;
 		}
 
-		//--------------------------------------------------------
 		// Fが同じならHが小さい方
-		//--------------------------------------------------------
-
 		if (current.fCost == best.fCost && current.hCost < best.hCost)
 		{
 			bestIndex = i;
@@ -272,27 +215,18 @@ std::vector<int> AStarPathfinder::BuildPath(
 
 	int currentID = goalID;
 
-	//------------------------------------------------------------
-	// Goal → Parent → Parent...
-	//------------------------------------------------------------
-
+	// Goal → Parent
 	while (currentID != -1)
 	{
 		path.push_back(currentID);
 
-		//--------------------------------------------------------
 		// Start到達
-		//--------------------------------------------------------
-
 		if (currentID == startID)
 		{
 			break;
 		}
 
-		//--------------------------------------------------------
 		// SearchNode
-		//--------------------------------------------------------
-
 		const SearchNode* node = FindSearchNode(searchNodes, currentID);
 
 		if (!node)
@@ -304,21 +238,13 @@ std::vector<int> AStarPathfinder::BuildPath(
 		currentID = node->parentID;
 	}
 
-	//------------------------------------------------------------
 	// Startまで到達していなければ失敗
-	//------------------------------------------------------------
-
 	if (path.empty() || path.back() != startID)
 	{
 		return {};
 	}
 
-	//------------------------------------------------------------
-	// Goal → Start
-	// ↓
-	// Start → Goal
-	//------------------------------------------------------------
-
+	// Reverse
 	std::reverse(path.begin(), path.end());
 
 	return path;

@@ -294,19 +294,19 @@ private:
 	// 通報
 	bool m_isReportKeyPressed = false;
 	static constexpr float kReportCooldown = 10.0f;
-	float m_reportTimer = 0.0f;    // 残りクールダウン
+	float m_reportTimer = 0.0f;
 	static constexpr float kReportWindowSeconds = 60.0f;	// 通報の対象にする最近壊された時間
-	static constexpr float kReportPrankRange = 5.0f;	// 通報できるプレイヤーからの距離
+	static constexpr float kReportPrankRange = 8.0f;
 
 	// 妨害
 	std::weak_ptr<CharacterBase> m_wpHinderTarget;
 	float m_hinderRemaining = 0.0f;
 
-	static constexpr float kHinderBaseTime = 3.0f;    // 基本拘束時間
-	static constexpr float kHinderMashExtend = 0.25f;   // 1回目の連打で延びる秒数
-	static constexpr float kHinderMashDecay = 0.96f;   // 1回押すごとの減衰率
-	int m_hinderMashCount = 0;	// 今回の妨害での連打回数
-	static constexpr float kHinderRange = 2.0f;    // 妨害可能距離
+	static constexpr float kHinderBaseTime = 3.0f;
+	static constexpr float kHinderMashExtend = 0.25f;
+	static constexpr float kHinderMashDecay = 0.96f;   // 減衰率
+	int m_hinderMashCount = 0;
+	static constexpr float kHinderRange = 2.0f;
 
 	static constexpr float kHinderCooldown = 5.0f;    // 妨害後のクールダウン
 	float m_hinderCooldownTimer = 0.0f;

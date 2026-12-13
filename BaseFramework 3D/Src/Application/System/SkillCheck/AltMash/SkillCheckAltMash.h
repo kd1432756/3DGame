@@ -17,12 +17,12 @@ protected:
 	void OnDraw() override;	
 
 private:
-	int   m_required = 10;
+	int m_required = 10;
 	float m_gauge = 0.0f;
 	float m_inputTime = 0.0f;
 	float m_perfectTime = 1.5f;
 	float m_wrongFlash = 0.0f;
-	bool  m_expectLeft = true;	
+	bool m_expectLeft = true;	
 
 	static constexpr float kDecay = 0.25f;
 	static constexpr float kBarWidth = 400.0f;

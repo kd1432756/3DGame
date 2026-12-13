@@ -13,24 +13,19 @@ public:
 	virtual bool CanUse(const std::shared_ptr<Player>& player) = 0;
 	virtual void Use(const std::shared_ptr<Player>& player) = 0;
 
-	virtual bool CanNPCUse(
-		const ItemData& item,
-		const std::string& npcName) const
+	virtual bool CanNPCUse(const ItemData& item, const std::string& npcName) const
 	{
 		return false;
 	}
 
-	virtual void NPCUse(
-		const ItemData& item,
-		const std::shared_ptr<Neighbor>& npc) {}
+	virtual void NPCUse(const ItemData& item, const std::shared_ptr<Neighbor>& npc) {}
 
 	virtual float GetUseTime(const std::shared_ptr<Player>& player) const
 	{
 		return 0.0f;
 	}
 
-	virtual std::string GetActionText(
-		const std::shared_ptr<Player>& player) const
+	virtual std::string GetActionText(const std::shared_ptr<Player>& player) const
 	{
 		return "";
 	}

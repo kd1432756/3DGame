@@ -27,7 +27,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_  HINSTANCE, _In_ LPSTR , _In_ int)
 	setlocale(LC_ALL, "japanese");
 
 	//===================================================================
-	// 実行]
+	// 実行
 	//===================================================================
 	Application::Instance().Execute();
 
@@ -227,70 +227,77 @@ bool Application::Init(int w, int h)
 	KdFontManager::Instance().Init(GetWindowHandle());
 
 	// 追加 フォント登録
-	KdFontManager::Instance().AddFontResource(
-		"Asset/Fonts/Kenney Future Narrow.ttf"
-	);
-	KdFontManager::Instance().AddFontResource(
-		"Asset/Fonts/Kenney Future.ttf"
-	);
-	KdFontManager::Instance().AddFontResource(
-		"Asset/Fonts/DelaGothicOne-Regular.ttf"
-	);
-	KdFontManager::Instance().AddFont(
-		FontID::Future16,
-		"Kenney Future Narrow",
-		16
-	);
-	KdFontManager::Instance().AddFont(
-		FontID::Future24,
-		"Kenney Future Narrow",
-		24
-	);
-	KdFontManager::Instance().AddFont(
-		FontID::Future32,
-		"Kenney Future Narrow",
-		32
-	);
-	KdFontManager::Instance().AddFont(
-		FontID::Future48,
-		"Kenney Future Narrow",
-		48
-	);
-	KdFontManager::Instance().AddFont(
-		FontID::Future64,
-		"Kenney Future Narrow",
-		64
-	);
-	KdFontManager::Instance().AddFont(
-		FontID::FutureNormal64,
-		"Kenney Future",
-		64
-	);
-	KdFontManager::Instance().AddFont(
-		FontID::Future128,
-		"Kenney Future Narrow",
-		128
-	);
-	KdFontManager::Instance().AddFont(
-		FontID::Gothic32,
-		"Delta Gothic One",
-		32	
-	);
-	KdFontManager::Instance().AddFont(
-		FontID::Gothic48,
-		"Delta Gothic One",
-		48
-	);
-	KdFontManager::Instance().AddFont(
-		FontID::Gothic64,
-		"Delta Gothic One",
-		64
-	);
-	KdFontManager::Instance().AddFont(
-		FontID::Gothic96,
-		"Delta Gothic One",
-		96
-	);
+	{
+		KdFontManager::Instance().AddFontResource(
+			"Asset/Fonts/Kenney Future Narrow.ttf"
+		);
+		KdFontManager::Instance().AddFontResource(
+			"Asset/Fonts/Kenney Future.ttf"
+		);
+		KdFontManager::Instance().AddFontResource(
+			"Asset/Fonts/DelaGothicOne-Regular.ttf"
+		);
+		KdFontManager::Instance().AddFont(
+			FontID::Future16,
+			"Kenney Future Narrow",
+			16
+		);
+		KdFontManager::Instance().AddFont(
+			FontID::Future24,
+			"Kenney Future Narrow",
+			24
+		);
+		KdFontManager::Instance().AddFont(
+			FontID::Future32,
+			"Kenney Future Narrow",
+			32
+		);
+		KdFontManager::Instance().AddFont(
+			FontID::Future48,
+			"Kenney Future Narrow",
+			48
+		);
+		KdFontManager::Instance().AddFont(
+			FontID::Future64,
+			"Kenney Future Narrow",
+			64
+		);
+		KdFontManager::Instance().AddFont(
+			FontID::FutureNormal64,
+			"Kenney Future",
+			64
+		);
+		KdFontManager::Instance().AddFont(
+			FontID::Future128,
+			"Kenney Future Narrow",
+			128
+		);
+		KdFontManager::Instance().AddFont(
+			FontID::Gothic16,
+			"Delta Gothic One",
+			16
+		);
+		KdFontManager::Instance().AddFont(
+			FontID::Gothic32,
+			"Delta Gothic One",
+			32
+		);
+		KdFontManager::Instance().AddFont(
+			FontID::Gothic48,
+			"Delta Gothic One",
+			48
+		);
+		KdFontManager::Instance().AddFont(
+			FontID::Gothic64,
+			"Delta Gothic One",
+			64
+		);
+		KdFontManager::Instance().AddFont(
+			FontID::Gothic96,
+			"Delta Gothic One",
+			96
+		);
+	}
 
 	//===================================================================
 	// Effekseer初期化

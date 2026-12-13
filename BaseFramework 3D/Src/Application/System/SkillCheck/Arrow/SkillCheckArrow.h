@@ -23,15 +23,15 @@ private:
 	{
 		switch (d)
 		{
-		case Up:   return SkillKey::W;
+		case Up: return SkillKey::W;
 		case Down: return SkillKey::S;
 		case Left: return SkillKey::A;
-		default:   return SkillKey::D;
+		default: return SkillKey::D;
 		}
 	}
 
 	std::vector<Dir> m_seq;
-	int   m_index = 0;
+	int m_index = 0;
 	float m_inputTime = 0.0f;
 	float m_perfectTime = 1.5f;
 

@@ -67,8 +67,6 @@ void TutorialController::StartTutorial()
 	m_isStarted = true;
 
 	EnterStep(0);
-
-	GetAsyncKeyState('X');
 }
 
 void TutorialController::Update()
@@ -137,8 +135,6 @@ void TutorialController::EnterStep(int index)
 	m_currentStep = index;
 	m_stepTimer = 0.0f;
 	m_stepDoneDelay = 0.0f;
-	m_strongHintShown = false;
-	m_skipEmphasisShown = false;
 
 	OnEnterStep(m_currentStep);
 
@@ -174,32 +170,11 @@ void TutorialController::UpdateCurrentStep()
 
 	m_stepTimer += 1.0f / 60.0f;
 
-	//============================================================
-	// タイムアウト：次へは進まず、まずヒントを強くする
-	// それでも進めなければスキップを促す
-	//============================================================
-
-	if (step.timeoutSeconds > 0.0f && !m_strongHintShown &&
+	if (step.timeoutSeconds > 0.0f &&
 		m_stepTimer >= step.timeoutSeconds)
 	{
-		m_strongHintShown = true;
 		ShowCurrentStep(true);
 	}
-
-	if (step.timeoutSeconds > 0.0f && !m_skipEmphasisShown &&
-		m_stepTimer >= step.timeoutSeconds * 2.0f)
-	{
-		m_skipEmphasisShown = true;
-
-		if (auto ui = m_wpUI.lock())
-		{
-			ui->SetSkipEmphasis(true);
-		}
-	}
-
-	//============================================================
-	// 達成表示の待ち時間
-	//============================================================
 
 	if (m_stepDoneDelay > 0.0f)
 	{
@@ -212,10 +187,6 @@ void TutorialController::UpdateCurrentStep()
 
 		return;
 	}
-
-	//============================================================
-	// 達成条件（中身は IsCurrentStepDone() に書く）
-	//============================================================
 
 	if (IsCurrentStepDone())
 	{

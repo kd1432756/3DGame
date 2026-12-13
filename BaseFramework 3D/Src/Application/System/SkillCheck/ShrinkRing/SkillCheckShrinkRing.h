@@ -33,7 +33,7 @@ private:
 	}
 
 	float m_timer = 0.0f;
-	float m_shrinkTime = 1.2f;		// 重なるまでの秒数
+	float m_shrinkTime = 1.2f;	// 重なるまでの秒数
 	float m_perfWin = 0.07f;
 	float m_goodWin = 0.18f;
 

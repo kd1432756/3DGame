@@ -6,18 +6,12 @@ class AStarNodeSerializer
 {
 public:
 
-	//============================================================
 	// Save
-	//============================================================
-
 	static bool Save(
 		const std::string& path,
 		const AStarNodeManager& manager);
 
-	//============================================================
 	// Load
-	//============================================================
-
 	static bool Load(
 		const std::string& path,
 		AStarNodeManager& manager);

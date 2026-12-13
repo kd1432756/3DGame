@@ -29,12 +29,9 @@ void TPSCamera::PostUpdate()
 	// ↓めり込み防止の為の座標補正計算↓
 	// ①当たり判定(レイ判定)用の情報作成
 	KdCollider::RayInfo rayInfo;
-	// レイの発射位置を設定
 	rayInfo.m_pos = GetPos();
 
-	// レイの発射方向を設定
 	rayInfo.m_dir = Math::Vector3::Down;
-	// レイの長さを設定
 	rayInfo.m_range = 1000.f;
 	if (_spTarget)
 	{
@@ -45,7 +42,6 @@ void TPSCamera::PostUpdate()
 		rayInfo.m_dir.Normalize();
 	}
 
-	// 当たり判定をしたいタイプを設定
 	rayInfo.m_type = KdCollider::TypeGround;
 
 	// ②HIT判定対象オブジェクトに総当たり
@@ -57,15 +53,11 @@ void TPSCamera::PostUpdate()
 			std::list<KdCollider::CollisionResult> retRayList;
 			spGameObj->Intersects(rayInfo, &retRayList);
 
-			// ③ 結果を使って座標を補完する
-			// レイに当たったリストから一番近いオブジェクトを検出
 			float maxOverLap = 0;
 			Math::Vector3 hitPos = {};
 			bool hit = false;
 			for (auto& ret : retRayList)
 			{
-				// レイを遮断しオーバーした長さが
-				// 一番長いものを探す
 				if (maxOverLap < ret.m_overlapDistance)
 				{
 					maxOverLap = ret.m_overlapDistance;
@@ -75,7 +67,6 @@ void TPSCamera::PostUpdate()
 			}
 			if (hit)
 			{
-				// 何かしらの障害物に当たっている
 				Math::Vector3 _hitPos = hitPos;
 				_hitPos += rayInfo.m_dir * 0.4f;
 				SetPos(_hitPos);

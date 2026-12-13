@@ -60,13 +60,13 @@ private:
 	void Release();
 
 	// ゲームウィンドウクラス
-	KdWindow		m_window;
+	KdWindow m_window;
 
 	// FPSコントローラー
 	KdFPSController	m_fpsController;
 
 	// ゲーム終了フラグ trueで終了する
-	bool		m_endFlag = false;
+	bool m_endFlag = false;
 
 	// 追加 エディタ画面の描画を管理
 	AppMode m_mode = AppMode::Game;

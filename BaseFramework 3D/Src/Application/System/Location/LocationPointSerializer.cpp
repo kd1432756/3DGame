@@ -66,7 +66,7 @@ bool LocationPointSerializer::Load(
 
 	if (!j.contains("points"))
 	{
-		return true; // 空ファイルは許容
+		return true;
 	}
 
 	for (auto& p : j["points"])
@@ -107,7 +107,7 @@ bool LocationPointSerializer::LoadWithScale(const std::string& path, LocationPoi
 
 	if (!j.contains("points"))
 	{
-		return true; // 空ファイルは許容
+		return true;
 	}
 
 	for (auto& p : j["points"])

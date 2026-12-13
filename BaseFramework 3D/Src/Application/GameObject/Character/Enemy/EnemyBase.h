@@ -133,7 +133,6 @@ private:
 	float m_ghostTimer = 0.0f;
 	float m_ghostCooldown = 0.0f;
 
-	// パラメータ
 	static constexpr float kStuckToGhostTime = 2.0f;
 	static constexpr float kStuckMoveRatio = 0.3f;
 	static constexpr float kGhostMinTime= 1.5f;		// ゴースト最低継続時間

@@ -6,7 +6,6 @@ void SkillCheckBase::Start(float difficulty)
 	m_difficulty = (difficulty < 0.1f) ? 0.1f : difficulty;
 	m_elapsed = 0.0f;
 
-	// 開始時に残っている入力を拾わないよう、一度読んで捨てる
 	PollKeys();
 	ClearPressed();
 
@@ -83,7 +82,6 @@ void SkillCheckBase::PollKeys()
 		const SHORT state = GetAsyncKeyState(SkillKeyUI::ToVirtualKey(static_cast<SkillKey>(i)));
 		const bool  down = (state & 0x8000) != 0;
 
-		// 「押された記録」、「前フレームは離れていて今は押している」
 		m_keyPressed[i] = ((state & 0x0001) != 0) || (down && !m_keyPrevDown[i]);
 		m_keyDown[i] = down;
 		m_keyPrevDown[i] = down;
@@ -113,8 +111,10 @@ void SkillCheckBase::DrawRect(float x, float y, float halfW, float halfH, const 
 
 	Math::Color c = color;
 	KdShaderManager::Instance().m_spriteShader.DrawBox(
-		static_cast<int>(x), static_cast<int>(y + kLayoutOffsetY),
-		static_cast<int>(halfW), static_cast<int>(halfH),
+		static_cast<int>(x), 
+		static_cast<int>(y + kLayoutOffsetY),
+		static_cast<int>(halfW), 
+		static_cast<int>(halfH),
 		&c, true);
 }
 
@@ -124,7 +124,8 @@ void SkillCheckBase::DrawCircle(float x, float y, float radius, const Math::Colo
 
 	Math::Color c = color;
 	KdShaderManager::Instance().m_spriteShader.DrawCircle(
-		static_cast<int>(x), static_cast<int>(y + kLayoutOffsetY),
+		static_cast<int>(x), 
+		static_cast<int>(y + kLayoutOffsetY),
 		static_cast<int>(radius),
 		&c, fill);
 }
@@ -144,9 +145,12 @@ void SkillCheckBase::DrawTriangle(float x1, float y1, float x2, float y2, float 
 {
 	Math::Color c = color;
 	KdShaderManager::Instance().m_spriteShader.DrawTriangle(
-		static_cast<int>(x1), static_cast<int>(y1 + kLayoutOffsetY),
-		static_cast<int>(x2), static_cast<int>(y2 + kLayoutOffsetY),
-		static_cast<int>(x3), static_cast<int>(y3 + kLayoutOffsetY),
+		static_cast<int>(x1), 
+		static_cast<int>(y1 + kLayoutOffsetY),
+		static_cast<int>(x2), 
+		static_cast<int>(y2 + kLayoutOffsetY),
+		static_cast<int>(x3), 
+		static_cast<int>(y3 + kLayoutOffsetY),
 		&c, true);
 }
 

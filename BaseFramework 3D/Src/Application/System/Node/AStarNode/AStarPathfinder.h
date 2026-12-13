@@ -7,20 +7,13 @@ class AStarPathfinder
 {
 public:
 
-	//============================================================
-	// Path
-	//============================================================
-
+	// FindPath
 	std::vector<int> FindPath(
 		const AStarNodeManager& manager,
 		int startID,
 		int goalID) const;
 
 private:
-
-	//============================================================
-	// Search Node
-	//============================================================
 
 	struct SearchNode
 	{
@@ -33,10 +26,7 @@ private:
 		int parentID = -1;
 	};
 
-	//============================================================
 	// Cost
-	//============================================================
-
 	float CalculateGCost(
 		const AStarNode& current,
 		const AStarNode& next) const;
@@ -45,17 +35,11 @@ private:
 		const AStarNode& current,
 		const AStarNode& goal) const;
 
-	//============================================================
 	// Open List
-	//============================================================
-
 	int FindLowestFCostNode(
 		const std::vector<SearchNode>& openList) const;
 
-	//============================================================
 	// Search Data
-	//============================================================
-
 	SearchNode* FindSearchNode(
 		std::vector<SearchNode>& nodes,
 		int nodeID) const;
@@ -64,10 +48,7 @@ private:
 		const std::vector<SearchNode>& nodes,
 		int nodeID) const;
 
-	//============================================================
 	// Path
-	//============================================================
-
 	std::vector<int> BuildPath(
 		const std::vector<SearchNode>& searchNodes,
 		int startID,

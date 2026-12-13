@@ -22,7 +22,7 @@ void SkillCheckShrinkRing::OnUpdate(float dt)
 
 		if (diff <= m_perfWin) Finish(SkillResult::Perfect);
 		else if (diff <= m_goodWin) Finish(SkillResult::Good);
-		else                        Finish(SkillResult::Miss);
+		else Finish(SkillResult::Miss);
 		return;
 	}
 

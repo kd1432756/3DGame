@@ -33,10 +33,10 @@ void Editor::Update()
 	}
 
 	// Ctrl+Sで保存
-/*	if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_S))
+	if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_S))
 	{
 		m_io.Save();
-	}*/
+	}
 
 	GetCurrentMode().Update(m_context, m_io);
 }

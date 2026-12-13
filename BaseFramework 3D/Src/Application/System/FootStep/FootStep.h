@@ -36,8 +36,8 @@ private:
 	Math::Vector3 m_listenerPos = {};
 
 	// 距離
-	float m_seMaxDistance = 25.0f;   // これより遠い足音は鳴らさない
-	float m_smokeMaxDistance = 18.0f;   // これより遠い煙は出さない
+	float m_seMaxDistance = 25.0f;   // 足音上限
+	float m_smokeMaxDistance = 18.0f;   // 煙上限
 
 public:
 

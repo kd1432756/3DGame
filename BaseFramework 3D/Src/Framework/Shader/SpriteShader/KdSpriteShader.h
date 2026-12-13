@@ -10,6 +10,7 @@ enum class FontID
 	Future64,
 	FutureNormal64,
 	Future128,
+	Gothic16,
 	Gothic32,
 	Gothic48,
 	Gothic64,

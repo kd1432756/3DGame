@@ -35,7 +35,7 @@ public:
 		std::string text;                 // テキスト
 		std::string hint;                 // ヒント
 		std::string strongHint;           // 詳しいヒント
-		float timeoutSeconds = 0.0f;      // 0 = なし。詰まり防止のフォールバック用
+		float timeoutSeconds = 0.0f;      // 詰まり防止用
 	};
 
 	TutorialController()
@@ -123,9 +123,6 @@ private:
 	float m_stepDoneDelay = 0.0f;
 	static constexpr float kStepDoneDelay = 0.9f;
 
-	bool m_strongHintShown = false;
-	bool m_skipEmphasisShown = false;
-
 	bool m_isFinishing = false;
 
 	std::weak_ptr<Player> m_wpPlayer;
@@ -145,6 +142,6 @@ private:
 	float m_step5RetryTimer = 0.0f;
 	std::weak_ptr<InteractiveObject> m_wpStep5Faucet;
 
-	// ステップ6：入ったときのボーナス回数
+	// ステップ6：入ったときのスコアボーナス数
 	int m_step6BaseBonusCount = 0;
 };

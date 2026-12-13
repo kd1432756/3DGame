@@ -36,9 +36,9 @@ private:
 	static constexpr float kWaitDotBase = 10.0f;	// 中心の点
 
 	// 合図
-	static constexpr float kSignalRadius = 48.0f;	// 赤い丸
-	static constexpr float kBurstTime = 0.15f;	// 波紋が広がる時間
-	static constexpr float kBurstGrow = 40.0f;	// 波紋が広がる量
-	static constexpr float kLimitStartR = 76.0f;	// 残り時間リングの最初の半径
-	static constexpr float kLimitEndR = 54.0f;	// 残り時間リングの最後の半径
+	static constexpr float kSignalRadius = 48.0f;
+	static constexpr float kBurstTime = 0.15f;
+	static constexpr float kBurstGrow = 40.0f;
+	static constexpr float kLimitStartR = 76.0f;	// リングの最初の半径
+	static constexpr float kLimitEndR = 54.0f;	// リングの最後の半径
 };

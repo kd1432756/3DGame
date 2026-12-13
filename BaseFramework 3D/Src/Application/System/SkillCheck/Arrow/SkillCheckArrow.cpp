@@ -48,7 +48,7 @@ void SkillCheckArrow::OnUpdate(float dt)
 void SkillCheckArrow::OnDraw()
 {
 	const float a = GetAlpha();
-	const int   n = static_cast<int>(m_seq.size());
+	const int n = static_cast<int>(m_seq.size());
 
 	const float panelHalfW = n * kSpacing * 0.5f + 30.0f;
 
@@ -79,9 +79,9 @@ void SkillCheckArrow::OnDraw()
 		int fx = 0, fy = 0;
 		switch (m_seq[i])
 		{
-		case Up:    fy = 1; break;
-		case Down:  fy = -1; break;
-		case Left:  fx = -1; break;
+		case Up: fy = 1; break;
+		case Down: fy = -1; break;
+		case Left: fx = -1; break;
 		case Right: fx = 1; break;
 		}
 		DrawArrowShape(x, kY, fx, fy, 18.0f, arrowColor);

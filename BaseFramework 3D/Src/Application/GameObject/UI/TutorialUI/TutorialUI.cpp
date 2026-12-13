@@ -12,8 +12,6 @@ void TutorialUI::Init()
 	m_isSummary = false;
 	m_summaryLines = {};
 
-	m_skipEmphasis = false;
-
 	m_timer = 0.0f;
 
 	m_fadingOut = false;
@@ -48,8 +46,6 @@ void TutorialUI::ShowStep(const std::string& text, const std::string& hint, int 
 	m_isSummary = false;
 	m_summaryLines.clear();
 
-	m_skipEmphasis = false;
-
 	m_timer = 0.0f;
 }
 
@@ -59,7 +55,6 @@ void TutorialUI::ShowSummary(const std::vector<std::string>& lines)
 	m_isSummary = true;
 
 	m_isStepDone = false;
-	m_skipEmphasis = false;
 
 	m_timer = 0.0f;
 }
@@ -99,7 +94,7 @@ void TutorialUI::DrawStep()
 	DrawLabel(Math::Vector2{ 0.0f, kHintY }, hintColor,
 		FontID::Gothic32, m_hint.c_str());
 
-	// 進捗（3 / 7）
+	// 進捗
 	const std::string progress =
 		std::to_string(m_index) + " / " + std::to_string(m_total);
 	DrawLabel(Math::Vector2{ kProgressX, kProgressY }, kWhiteColor,
@@ -116,20 +111,8 @@ void TutorialUI::DrawStep()
 
 	// スキップ案内
 	DrawLabel(Math::Vector2{ kSkipX, kSkipY }, kWhiteColor,
-		FontID::Gothic32, "Xキー：スキップ",
+		FontID::Gothic16, "Xキー：スキップ",
 		Math::Vector2{ 1.0f, 0.5f });
-
-	// スキップ強調（進めないときに点滅で促す）
-	if (m_skipEmphasis)
-	{
-		const bool blinkOn = (static_cast<int>(m_timer * kBlinkSpeed) % 2) == 0;
-		if (blinkOn)
-		{
-			const Math::Color emphasisColor{ 1.0f, 0.8f, 0.2f, 1.0f };
-			DrawLabel(Math::Vector2{ 0.0f, kSkipHintY }, emphasisColor,
-				FontID::Gothic32, "Xキーでスキップ");
-		}
-	}
 }
 
 void TutorialUI::DrawSummary()
@@ -150,11 +133,11 @@ void TutorialUI::DrawSummary()
 
 	const Math::Color goldColor{ 1.0f, 0.8f, 0.2f, 1.0f };
 
-	// タイトル（1行目）は大きく
+	// タイトルは大きく
 	DrawLabel(Math::Vector2{ 0.0f, kSummaryTitleY }, goldColor,
 		FontID::Gothic64, m_summaryLines.front().c_str());
 
-	// 2行目以降を上から順に並べる
+	// 上から順に
 	float y = kSummaryFirstLineY;
 	const size_t lineCount = m_summaryLines.size();
 	for (size_t i = 1; i < lineCount; ++i)
@@ -168,8 +151,4 @@ void TutorialUI::DrawSummary()
 
 		y -= kSummaryLineStep;
 	}
-
-	// スキップ案内
-	DrawLabel(Math::Vector2{ 0.0f, kSummarySkipY }, kWhiteColor,
-		FontID::Gothic32, "Xキー：スキップ");
 }

@@ -70,8 +70,7 @@ void UIBase::DrawKeyAndText(const KdTexture* keyTex, const Math::Vector2& pos,
 		static_cast<float>(keyTex->GetInfo().Height);
 
 	// 文字サイズ
-	auto fontSprite = KdFontManager::Instance().CreateFontTexture(
-		static_cast<int>(font), text, false);
+	auto fontSprite = KdFontManager::Instance().CreateFontTexture(static_cast<int>(font), text, false);
 	const Math::Vector2 textSize = sprite.CalcFontSize(fontSprite);
 
 	// アイコン & 文字
@@ -79,9 +78,12 @@ void UIBase::DrawKeyAndText(const KdTexture* keyTex, const Math::Vector2& pos,
 	const float left = pos.x - totalW * 0.5f;
 
 	sprite.DrawTex(keyTex,
-		static_cast<int>(left), static_cast<int>(pos.y),
-		static_cast<int>(iconW), static_cast<int>(iconH),
-		nullptr, &color, Math::Vector2{ 0.0f, 0.5f });
+		static_cast<int>(left),
+		static_cast<int>(pos.y),
+		static_cast<int>(iconW),
+		static_cast<int>(iconH),
+		nullptr,
+		&color, Math::Vector2{ 0.0f, 0.5f });
 
 	sprite.DrawFont(
 		Math::Vector2{ left + iconW + gap, pos.y },

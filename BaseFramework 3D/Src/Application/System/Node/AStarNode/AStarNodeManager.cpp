@@ -41,10 +41,7 @@ void AStarNodeManager::DeleteNode(int id)
 		return;
 	}
 
-	//--------------------------------------------------------
 	// 他Nodeから、このNodeへの接続を削除
-	//--------------------------------------------------------
-
 	for (auto& other : m_nodes)
 	{
 		if (!other)
@@ -55,10 +52,7 @@ void AStarNodeManager::DeleteNode(int id)
 		other->RemoveConnection(id);
 	}
 
-	//--------------------------------------------------------
 	// Node自身を削除
-	//--------------------------------------------------------
-
 	m_nodes.erase(
 		std::remove(
 			m_nodes.begin(),
@@ -127,10 +121,7 @@ void AStarNodeManager::ConnectNodes(
 		return;
 	}
 
-	//--------------------------------------------------------
-	// 今回は双方向接続
-	//--------------------------------------------------------
-
+	// 双方向接続
 	from->AddConnection(toID);
 	to->AddConnection(fromID);
 }
@@ -146,10 +137,7 @@ void AStarNodeManager::DisconnectNodes(
 		return;
 	}
 
-	//--------------------------------------------------------
 	// 双方向接続を解除
-	//--------------------------------------------------------
-
 	from->RemoveConnection(toID);
 	to->RemoveConnection(fromID);
 }

@@ -364,7 +364,7 @@ void Police::UpdateLastSeen()
 	}
 
 	// 最後に見た場所へ移動
-	if (FollowNavPath() == MoveResult::Arrived)
+	if (FollowNavPath() != MoveResult::Arrived)
 	{
 		return;
 	}
@@ -517,7 +517,7 @@ void Police::UpdateInvestigate()
 		Math::Vector3 diff = m_investigatePos - prevPos;
 		diff.y = 0.0f;
 
-		const float rebuildDist = 0.5f * m_sceneScale;
+		const float rebuildDist = 1.0f * m_sceneScale;
 		if (diff.LengthSquared() > rebuildDist * rebuildDist)
 		{
 			ClearNavPath();

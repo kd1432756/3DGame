@@ -34,11 +34,11 @@ public:
 		if(m_spEmoteIcon) m_spEmoteIcon->Destroy();
 	}
 
-	// 表示用の名前（リザルト・通知UIなど）
+	// 表示用の名前
 	const std::string& GetDisplayName() const { return m_displayName; }
 	void SetDisplayName(const std::string& name) { m_displayName = name; }
 
-	// 未設定なら内部Nameにフォールバック
+	// 未設定なら内部Name
 	const std::string& GetDisplayNameOrName() const
 	{
 		return m_displayName.empty() ? GetName() : m_displayName;
@@ -67,7 +67,7 @@ public:
 	int CountDangerousItems() const;
 	int ConfiscateDangerousItems();
 
-	// 選択スロット変更（Player: 手持ちモデル更新 / Neighbor: ItemData更新）
+	// 選択スロット変更
 	virtual void SelectInventory(int index) { m_inventory.SelectIndex(index); }
 
 	bool IsArrested() const { return m_isArrested; }
@@ -81,7 +81,7 @@ public:
 	// 警察に疑われる行動中(Player: 壊れて間もない物の修復中)
 	virtual bool IsSuspicious() const { return false; }
 
-	// 拘束（移動不可・操作可）
+	// 拘束
 	bool IsRestrained() const { return m_isRestrained; }
 	void SetRestrained(bool isRestrained) { m_isRestrained = isRestrained; }
 
@@ -179,7 +179,7 @@ protected:
 	bool m_isHindering = false;
 
 	float m_bodyRadius = 0.6f;
-	float m_bodyHeight = 1.5f;   // Y差がこの範囲内のときだけ判定
+	float m_bodyHeight = 1.5f;   // Y差がこの範囲内のとき判定
 
 	// ===== ray =====
 	

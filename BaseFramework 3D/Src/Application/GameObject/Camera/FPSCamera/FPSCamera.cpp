@@ -21,7 +21,7 @@ void FPSCamera::Update()
 	{
 		Math::Vector3 targetPos = _spTarget->GetPos();
 
-		// 初回、または大きく離れた場合（テレポート等）は即座に合わせる
+		// 初回は即座に合わせる
 		if (!m_smoothYInit || std::abs(targetPos.y - m_smoothY) > 5.0f)
 		{
 			m_smoothY = targetPos.y;

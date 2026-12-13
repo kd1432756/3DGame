@@ -224,12 +224,6 @@ void GameScene::Start()
 
 	player->SetCamera(m_spGameCamera);
 
-	auto field = std::make_shared<GrassField>();
-	SceneManager::Instance().AddObject(field);
-	field->Generate(8.0f, 0.3f * scale);
-	field->SetPlayer(player);
-	field->SetDrawDistance(25.0f * scale);
-
 	float height = 0.8f * player->GetScale().y;
 	m_spGameCamera->SetEyeHeight(height);
 
@@ -254,6 +248,12 @@ void GameScene::Start()
 
 	if (!m_isTutorialMode)
 	{
+		auto field = std::make_shared<GrassField>();
+		SceneManager::Instance().AddObject(field);
+		field->Generate(8.0f, 0.3f * scale);
+		field->SetPlayer(player);
+		field->SetDrawDistance(25.0f * scale);
+
 		auto time = std::make_shared<TimeUI>();
 		time->Init();
 		time->SetName("TimeUI");
@@ -340,7 +340,6 @@ void GameScene::Start()
 		SceneManager::Instance().AddObject(deliveryEffect);
 	}
 
-	// チュートリアル中は初期損壊なし
 	if (!m_isTutorialMode)
 	{
 		DamageDirector::SpawnInitialDamage(3);

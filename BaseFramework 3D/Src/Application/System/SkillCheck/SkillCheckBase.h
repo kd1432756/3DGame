@@ -4,7 +4,7 @@
 
 enum class SkillResult
 {
-	None,		// 未確定
+	None,
 	Miss,
 	Good,
 	Perfect,
@@ -12,12 +12,12 @@ enum class SkillResult
 
 enum class SkillCheckType
 {
-	GaugeStop,	// 動くバーを緑ゾーンで止める
+	GaugeStop,		// 動くバーを緑ゾーンで止める
 	Mash,			// 連打してゲージを満タンにする
 	HoldRelease,	// 長押しして、満タン直前で離す
 	Arrow,			// 表示された方向を順番に入力する
 	Reaction,		// 合図が出た瞬間に押す
-	ShrinkRing,	// 縮む枠が中心に重なる瞬間に押す
+	ShrinkRing,		// 縮む枠が中心に重なる瞬間に押す
 	AltMash,		// AとDを交互に連打する
 	Count,
 };
@@ -25,8 +25,6 @@ enum class SkillCheckType
 class SkillCheckBase
 {
 public:
-	//virtual ~SkillCheckBase() = default;
-
 	void Start(float difficulty = 1.0f);
 	void Update();
 	void Draw();
@@ -53,9 +51,9 @@ protected:
 
 	float GetAlpha() const { return IsReady() ? 1.0f : 0.4f; }
 
-	//---------------- 共通ヘルパー ----------------
-	bool  IsKeyPressed(int vk) const;	// 押したフレーム
-	bool  IsKeyDown(int vk) const;		// 押している間
+	// 共通ヘルパー
+	bool IsKeyPressed(int vk) const;	// 押したフレーム
+	bool IsKeyDown(int vk) const;		// 押している間
 
 	static void  DrawRect(float x, float y, float halfW, float halfH, const Math::Color& color);
 
@@ -80,10 +78,10 @@ protected:
 	
 protected:
 	SkillResult m_result = SkillResult::None;
-	float	m_difficulty = 1.0f;
-	float	m_elapsed = 0.0f;		// Start からの経過時間
-	float	m_readyTime = 0.4f;
-	float	m_timeLimit = 3.0f;	
+	float m_difficulty = 1.0f;
+	float m_elapsed = 0.0f;	// Start からの経過時間
+	float m_readyTime = 0.4f;
+	float m_timeLimit = 3.0f;	
 
 private:
 	void PollKeys();

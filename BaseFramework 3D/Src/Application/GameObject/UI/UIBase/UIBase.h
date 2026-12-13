@@ -35,7 +35,7 @@ protected:
 	// 画面全体を塗りつぶす
 	static void DrawFullScreenBox(const Math::Color& color);
 
-	// 左詰めで満ちていくゲージ
+	// 左詰めゲージ
 	static void DrawGauge(int x, int y, int halfW, int halfH, float ratio,
 		const Math::Color& bgColor, const Math::Color& fgColor);
 

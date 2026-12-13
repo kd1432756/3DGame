@@ -24,7 +24,7 @@ private:
 
 	bool  m_holding = false;
 	float m_value = 0.0f;
-	float m_fillTime = 0.7f;	// Maxまでの秒数
+	float m_fillTime = 0.7f;		// Maxまでの秒数
 	float m_perfW = 0.08f;
 	float m_goodW = 0.25f;
 

@@ -64,10 +64,10 @@ void SkillCheckHoldRelease::OnDraw()
 
 	// ゲージ
 	Math::Color fillColor;
-	if (m_value >= 0.97f)          fillColor = { 1.0f, 0.3f, 0.3f, 0.7f * a };	// もう離せ(溜めすぎ寸前)
+	if (m_value >= 0.97f) fillColor = { 1.0f, 0.3f, 0.3f, 0.7f * a };	// もう離せ(溜めすぎ寸前)
 	else if (m_value >= 1.0f - m_perfW) fillColor = { 1.0f, 0.9f, 0.2f, 0.7f * a };	// Perfect
 	else if (m_value >= 1.0f - m_goodW) fillColor = { 0.3f, 0.9f, 0.4f, 0.7f * a };	// Good
-	else                                fillColor = { 0.3f, 0.6f, 1.0f, 0.6f * a };	// 溜め中
+	else fillColor = { 0.3f, 0.6f, 1.0f, 0.6f * a };	// 溜め中
 
 	const float v = Clamp(m_value, 0.0f, 1.0f);
 	DrawRect(-halfW + halfW * v, kBarY, halfW * v, halfH, fillColor);
