@@ -22,7 +22,19 @@ void SkyBox::Init()
 	auto CalcAlpha = [](float t, float start,		float peakStart, float peakEnd, float end)	{
 			if (t < start || t > end) return 0.0f;
 			if (t >= peakStart && t <= peakEnd) return 1.0f;
-			if (t < peakStart) return (t - start) / (peakStart - start);
+			if (t < peakStart)
+			{
+				const float denominator = peakStart - start;
+
+				if (denominator <= 0.0f) return 1.0f;
+
+				return (t - start) / denominator;
+			}
+
+			const float denominator = end - peakEnd;
+
+			if (denominator <= 0.0f) return 0.0f;
+
 			return (end - t) / (end - peakEnd);
 		};
 
@@ -50,7 +62,19 @@ void SkyBox::Update()
 	auto CalcAlpha = [](float t, float start, float peakStart, float peakEnd, float end) {
 		if (t < start || t > end) return 0.0f;
 		if (t >= peakStart && t <= peakEnd) return 1.0f;
-		if (t < peakStart) { return (t - start) / (peakStart - start); }
+		if (t < peakStart)
+		{
+			const float denominator = peakStart - start;
+
+			if (denominator <= 0.0f) return 1.0f;
+
+			return (t - start) / denominator;
+		}
+
+		const float denominator = end - peakEnd;
+
+		if (denominator <= 0.0f) return 0.0f;
+
 		return (end - t) / (end - peakEnd);
 		};
 

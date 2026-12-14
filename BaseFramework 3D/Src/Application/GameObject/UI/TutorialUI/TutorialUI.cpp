@@ -4,10 +4,12 @@ void TutorialUI::Init()
 {
 	m_text = "";
 	m_hint = "";
+	m_description = "";
 	m_index = 0;
 	m_total = 0;
 
 	m_isStepDone = false;
+	m_doneTimer = 0.0f;
 
 	m_isSummary = false;
 	m_summaryLines = {};
@@ -21,7 +23,12 @@ void TutorialUI::Init()
 
 void TutorialUI::Update()
 {
-	m_timer += DeltaTime();
+	m_timer += DeltaTime(); 
+	
+	if (m_isStepDone)
+	{
+		m_doneTimer += DeltaTime();
+	}
 
 	if (m_fadingOut && !m_fadeFinished)
 	{
@@ -34,19 +41,33 @@ void TutorialUI::Update()
 	}
 }
 
-void TutorialUI::ShowStep(const std::string& text, const std::string& hint, int index, int total)
+void TutorialUI::ShowStep(const std::string& text, const std::string& hint,
+	const std::string& description, int index, int total)
 {
 	m_text = text;
 	m_hint = hint;
+	m_description = description;
 	m_index = index;
 	m_total = total;
 
-	m_isStepDone = false;
+	m_isStepDone = false; 
+	m_doneTimer = 0.0f;
 
 	m_isSummary = false;
 	m_summaryLines.clear();
 
 	m_timer = 0.0f;
+}
+
+void TutorialUI::SetStepDone(bool done)
+{   
+	// 達成時一回だけ再生
+	if (done && !m_isStepDone)
+	{
+		m_doneTimer = 0.0f;
+	}
+
+	m_isStepDone = done;
 }
 
 void TutorialUI::ShowSummary(const std::vector<std::string>& lines)
@@ -55,6 +76,7 @@ void TutorialUI::ShowSummary(const std::vector<std::string>& lines)
 	m_isSummary = true;
 
 	m_isStepDone = false;
+	m_doneTimer = 0.0f;
 
 	m_timer = 0.0f;
 }
@@ -104,8 +126,41 @@ void TutorialUI::DrawStep()
 	// 達成表示
 	if (m_isStepDone)
 	{
-		const Math::Color doneColor{ 1.0f, 0.8f, 0.2f, 1.0f };
-		DrawLabel(Math::Vector2{ 0.0f, kDoneY }, doneColor,
+		const float t = (std::min)(m_doneTimer / kDoneShowTime, 1.0f);
+		const float alpha = CalcFadeAlpha(t, 0.22f, 0.67f);
+
+		// 跳ねる
+		const float popT = (std::min)(m_doneTimer / kDonePopTime, 1.0f);
+		float offsetY = -30.0f * (1.0f - EaseOutCubic(popT));
+		offsetY += 8.0f * sinf(popT * DirectX::XM_PI);
+
+		const float doneY = kDoneY + offsetY;
+
+		// リング
+		if (m_doneTimer < kDoneRingTime)
+		{
+			const float ringT = m_doneTimer / kDoneRingTime;
+			const float radius = 30.0f + 80.0f * EaseOutCubic(ringT);
+			const Math::Color ringColor{ 1.0f, 0.85f, 0.2f, (1.0f - ringT) * 0.8f };
+
+			sprite.DrawCircle(0, static_cast<int>(doneY),
+				static_cast<int>(radius), &ringColor, false);
+		}
+
+		// 影
+		const Math::Color shadowColor{ 0.0f, 0.0f, 0.0f, alpha * 0.6f };
+		DrawLabel(Math::Vector2{ 3.0f, doneY - 3.0f }, shadowColor,
+			FontID::Gothic48, "クリア！");
+
+		// 光る
+		const float flash = 1.0f - popT;
+		const Math::Color doneColor{
+			1.0f,
+			0.8f + 0.2f * flash,
+			0.2f + 0.8f * flash,
+			alpha };
+
+		DrawLabel(Math::Vector2{ 0.0f, doneY }, doneColor,
 			FontID::Gothic48, "クリア！");
 	}
 
@@ -113,6 +168,55 @@ void TutorialUI::DrawStep()
 	DrawLabel(Math::Vector2{ kSkipX, kSkipY }, kWhiteColor,
 		FontID::Gothic16, "Xキー：スキップ",
 		Math::Vector2{ 1.0f, 0.5f });
+
+	// 説明パネル
+	if (!m_description.empty())
+	{
+		const float descriptionT = (std::min)(m_timer / 0.3f, 1.0f);
+		const float descriptionAlpha = EaseOutCubic(descriptionT);
+		const float offsetX = -30.0f * (1.0f - descriptionAlpha);
+
+		const Math::Color descriptionPanelColor{
+			0.0f, 0.0f, 0.0f, 0.55f * descriptionAlpha
+		};
+
+		sprite.DrawBox(
+			static_cast<int>(kDescriptionPanelX + offsetX),
+			static_cast<int>(kDescriptionPanelY),
+			kDescriptionPanelHalfW, kDescriptionPanelHalfH,
+			&descriptionPanelColor);
+
+		// 見出し
+		const Math::Color descriptionTitleColor{
+			1.0f, 0.85f, 0.2f, descriptionAlpha
+		};
+
+		DrawLabel(
+			Math::Vector2{ kDescriptionTextX + offsetX, kDescriptionTitleY },
+			descriptionTitleColor, FontID::Gothic32, "ポイント",
+			Math::Vector2{ 0.0f, 0.5f });
+
+		// 線
+		const Math::Color descriptionLineColor{
+			1.0f, 0.85f, 0.2f, 0.8f * descriptionAlpha
+		};
+
+		sprite.DrawBox(
+			static_cast<int>(kDescriptionPanelX + offsetX),
+			static_cast<int>(kDescriptionLineY),
+			kDescriptionPanelHalfW - 20, 2,
+			&descriptionLineColor);
+
+		// 説明文
+		const Math::Color descriptionColor{
+			1.0f, 1.0f, 1.0f, descriptionAlpha
+		};
+
+		DrawLabel(
+			Math::Vector2{ kDescriptionTextX + offsetX, kDescriptionTextY },
+			descriptionColor, FontID::Gothic24, m_description.c_str(),
+			Math::Vector2{ 0.0f, 0.5f });
+	}
 }
 
 void TutorialUI::DrawSummary()
@@ -133,11 +237,11 @@ void TutorialUI::DrawSummary()
 
 	const Math::Color goldColor{ 1.0f, 0.8f, 0.2f, 1.0f };
 
-	// タイトルは大きく
+	// 大きく表示
 	DrawLabel(Math::Vector2{ 0.0f, kSummaryTitleY }, goldColor,
 		FontID::Gothic64, m_summaryLines.front().c_str());
 
-	// 上から順に
+	// 行で表示
 	float y = kSummaryFirstLineY;
 	const size_t lineCount = m_summaryLines.size();
 	for (size_t i = 1; i < lineCount; ++i)

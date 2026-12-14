@@ -54,14 +54,14 @@ void AssetBrowserWindow::DrawDirectory(const std::string& path)
 
 			if (ImGui::BeginDragDropSource())
 			{
-				const std::string path = entry.path().string();
+				const std::string entryPath = entry.path().string();
 
 				if (entry.path().extension() == ".item")
 				{
 					ImGui::SetDragDropPayload(
 						"ITEM_PATH",
-						path.c_str(),
-						path.size() + 1);
+						entryPath.c_str(),
+						entryPath.size() + 1);
 
 					ImGui::Text("%s", entry.path().filename().string().c_str());
 				}
@@ -69,10 +69,10 @@ void AssetBrowserWindow::DrawDirectory(const std::string& path)
 				{
 					ImGui::SetDragDropPayload(
 						"ASSET_PATH",
-						path.c_str(),
-						path.size() + 1);
+						entryPath.c_str(),
+						entryPath.size() + 1);
 
-					ImGui::Text("%s", path.c_str());
+					ImGui::Text("%s", entryPath.c_str());
 				}
 
 				ImGui::EndDragDropSource();

@@ -153,7 +153,13 @@ void Police::UpdatePatrol()
 		return;
 	}
 
-	MoveToNextPathNode();
+	if (!MoveToNextPathNode())
+	{
+		PlayAnimation("Armature|Idle");
+		return;
+	}
+
+	PlayAnimation("Armature|Walk");
 }
 
 void Police::UpdateChase()
@@ -1080,4 +1086,27 @@ void Police::ApplyStateSettings()
 		m_spAnimator->SetAnimation(m_spModel->GetAnimation("Armature|Sprint"));
 		break;
 	}
+}
+
+void Police::PlayAnimation(const char* animName)
+{
+	if (!m_spModel || !m_spAnimator)
+	{
+		return;
+	}
+
+	const auto anim = m_spModel->GetAnimation(animName);
+
+	if (!anim)
+	{
+		return;
+	}
+
+	// 同じアニメーションか
+	if (m_spAnimator->GetAnimationData() == anim.get())
+	{
+		return;
+	}
+
+	m_spAnimator->SetAnimation(anim);
 }

@@ -134,8 +134,8 @@ void TitleUI::DrawSprite()
 
 			sprite.DrawTex(
 				m_titleCharTex[i],
-				kTitlePos.x, kTitlePos.y + wave,
-				kTitleSize.x, kTitleSize.y,
+				static_cast<int>(kTitlePos.x), static_cast<int>(kTitlePos.y + wave),
+				static_cast<int>(kTitleSize.x), static_cast<int>(kTitleSize.y),
 				nullptr, nullptr, Math::Vector2{ 0.5f, 0.5f });
 	};
 
@@ -172,10 +172,10 @@ void TitleUI::DrawSprite()
 		: Math::Color{ 1.0f, 1.0f, 1.0f, 0.5f };
 
 		sprite.DrawBox(
-			b.pos.x,
-			b.pos.y - 40.0f,
-			width * 0.5f,
-			1.5f,
+			static_cast<int>(b.pos.x),
+			static_cast<int>(b.pos.y - 40.0f),
+			static_cast<int>(width * 0.5f),
+			1,
 			&color);
 	}
 

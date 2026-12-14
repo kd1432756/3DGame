@@ -32,8 +32,6 @@ void TitleScene::Event()
 
 void TitleScene::Init()
 {
-	const KdShaderManager::cbLight& cbLight = KdShaderManager::Instance().GetLightCB();
-
 	Math::Vector3 DLColor{ 2.5f,2.5f,2.5f };
 	Math::Vector3 DLDir = { 0.577f,-0.577f,0.577f };
 	Math::Vector4 ALColor = { 0.3f,0.3f,0.3f,1.0f };
@@ -45,8 +43,8 @@ void TitleScene::Init()
 
 	auto camera = std::make_shared<EventCamera>();
 	camera->Init();
-	camera->SetPos({ -3.2, 0.35f,-5.4f });
-	camera->SetRot({0,-10,0});
+	camera->SetPos({ -3.2f, 0.35f, -5.4f });
+	camera->SetRot({ 0, -10.0f, 0 });
 	CameraManager::Instance().SetCamera(camera);
 
 	auto skyBox = std::make_shared<SkyBox>();
@@ -60,8 +58,8 @@ void TitleScene::Init()
 	auto parking = std::make_shared<TitleProp>();
 	parking->Init();
 	parking->SetModel("Asset/Models/Ground/LotParking.gltf");
-	parking->SetPos({ 0,-1,0 });
-	parking->SetScale({ 1,1,1 });
+	parking->SetPos({ 0, -1, 0 });
+	parking->SetScale({ 1, 1, 1 });
 	m_objList.push_back(parking);
 
 	const int   GRID = 9;
@@ -90,7 +88,7 @@ void TitleScene::Init()
 		auto tree = std::make_shared<TitleProp>();
 		tree->Init();
 		tree->SetModel("Asset/Models/Props/Tree/Tree.gltf");
-		tree->SetPos({ 0,0,0 });
+		tree->SetPos({ 0, 0, 0 });
 		tree->SetScale(10.0f);
 		m_objList.push_back(tree);
 	}
@@ -99,9 +97,9 @@ void TitleScene::Init()
 		auto paintCan = std::make_shared<TitleProp>();
 		paintCan->Init();
 		paintCan->SetModel("Asset/Models/Props/PaintCan/SpilledPaintCan.gltf");
-		paintCan->SetPos({ -4,0,-5 });
+		paintCan->SetPos({ -4, 0, -5 });
 		paintCan->SetScale(3);
-		paintCan->SetRot({ 0,-130,0 });
+		paintCan->SetRot({ 0, -130, 0 });
 		m_objList.push_back(paintCan);
 	}
 
@@ -109,9 +107,9 @@ void TitleScene::Init()
 		auto house = std::make_shared<TitleProp>();
 		house->Init();
 		house->SetModel("Asset/Models/Props/House/House_Source.gltf");
-		house->SetPos({ -10,0,16 });
+		house->SetPos({ -10, 0, 16 });
 		house->SetScale(10);
-		house->SetRot({ 0,180,0 });
+		house->SetRot({ 0, 180, 0 });
 		m_objList.push_back(house);
 	}
 
@@ -119,16 +117,16 @@ void TitleScene::Init()
 		auto fence = std::make_shared<TitleProp>();
 		fence->Init();
 		fence->SetModel("Asset/Models/Props/Fence/WoodFence.gltf");
-		fence->SetPos({ -4,0,6.5f });
-		fence->SetScale({0.2f,0.2f,0.4f});
-		fence->SetRot({ 0,90,0 });
+		fence->SetPos({ -4, 0, 6.5f });
+		fence->SetScale({ 0.2f, 0.2f, 0.4f});
+		fence->SetRot({ 0, 90, 0 });
 		m_objList.push_back(fence);
 	}
 	{
 		auto fence = std::make_shared<TitleProp>();
 		fence->Init();
 		fence->SetModel("Asset/Models/Props/Fence/WoodFence.gltf");
-		fence->SetPos({ -16,0,6.5f });
+		fence->SetPos({ -16, 0, 6.5f });
 		fence->SetScale({ 0.2f,0.2f,0.4f });
 		fence->SetRot({ 0,90,0 });
 		m_objList.push_back(fence);

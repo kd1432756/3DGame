@@ -92,7 +92,7 @@ void FootstepSystem::PlaySE(const FootstepData& data, const Math::Vector3& pos, 
 	if (data.sePaths.empty()) return;
 
 	// 同じ音の連続を避けるためランダム選択
-	const size_t idx = KdRandom::GetInt(0, data.sePaths.size() - 1);
+	const size_t idx = KdRandom::GetInt(0, static_cast<int>(data.sePaths.size()) - 1);
 	const std::string& path = data.sePaths[idx];
 
    auto inst = KdAudioManager::Instance().Play3D(path, pos, false);

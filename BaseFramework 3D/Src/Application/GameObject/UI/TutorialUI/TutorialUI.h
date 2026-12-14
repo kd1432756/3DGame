@@ -14,10 +14,11 @@ public:
 	void DrawSprite() override;
 
 	// 今のステップ表示
-	void ShowStep(const std::string& text, const std::string& hint, int index, int total);
+	void ShowStep(const std::string& text, const std::string& hint,
+		const std::string& description, int index, int total);
 
 	// 達成したら出す
-	void SetStepDone(bool done) { m_isStepDone = done; }
+	void SetStepDone(bool done);
 
 	// まとめ画面を表示
 	void ShowSummary(const std::vector<std::string>& lines);
@@ -36,10 +37,12 @@ private:
 
 	std::string m_text;
 	std::string m_hint;
+	std::string m_description;
 	int m_index = 0;
 	int m_total = 0;
 
-	bool m_isStepDone = false;
+	bool m_isStepDone = false; 
+	float m_doneTimer = 0.0f;
 
 	bool m_isSummary = false;
 	std::vector<std::string> m_summaryLines;
@@ -63,10 +66,22 @@ private:
 	static constexpr float kProgressY = 320.0f;
 
 	static constexpr float kDoneY = 180.0f;
+	static constexpr float kDoneShowTime = 0.9f;
+	static constexpr float kDonePopTime = 0.35f;
+	static constexpr float kDoneRingTime = 0.5f;
 
 	static constexpr float kSkipX = 540.0f;
 	static constexpr float kSkipY = 240.0f;
 	static constexpr float kSkipHintY = -280.0f;
+
+	static constexpr int kDescriptionPanelHalfW = 185;
+	static constexpr int kDescriptionPanelHalfH = 85;
+	static constexpr float kDescriptionPanelX = -435.0f;
+	static constexpr float kDescriptionPanelY = 40.0f;
+	static constexpr float kDescriptionTextX = -600.0f;
+	static constexpr float kDescriptionTitleY = 95.0f;
+	static constexpr float kDescriptionLineY = 72.0f;
+	static constexpr float kDescriptionTextY = 36.0f;
 
 	static constexpr int kSummaryPanelHalfW = 520;
 	static constexpr int kSummaryPanelHalfH = 300;

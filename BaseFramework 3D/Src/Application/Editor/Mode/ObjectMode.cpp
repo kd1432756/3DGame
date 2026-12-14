@@ -11,7 +11,7 @@ void ObjectMode::ApplyLayout(EditorContext& context)
 	m_assetBrowser.SetLayout({ 0, 520 }, { 1280, 200 });
 }
 
-void ObjectMode::Update(EditorContext& context, EditorIO& io)
+void ObjectMode::Update(EditorContext& context, EditorIO&)
 {
 	const ImGuiIO& gio = ImGui::GetIO();
 

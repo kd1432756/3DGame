@@ -278,6 +278,11 @@ bool Application::Init(int w, int h)
 			16
 		);
 		KdFontManager::Instance().AddFont(
+			FontID::Gothic24,
+			"Delta Gothic One",
+			24
+		);
+		KdFontManager::Instance().AddFont(
 			FontID::Gothic32,
 			"Delta Gothic One",
 			32

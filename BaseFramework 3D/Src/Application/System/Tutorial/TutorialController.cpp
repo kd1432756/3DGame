@@ -158,6 +158,7 @@ void TutorialController::ShowCurrentStep(bool strongHint)
 	ui->ShowStep(
 		step.text,
 		strongHint ? step.strongHint : step.hint,
+		step.description,
 		m_currentStep + 1,
 		static_cast<int>(m_steps.size()));
 }
@@ -228,7 +229,8 @@ void TutorialController::BuildSteps()
 	m_steps.push_back({
 		"WASDで移動してみよう",
 		"マウスで見回す ／ 3m以上移動するとクリア",
-		"WASDで移動、マウスで見回そう",
+		"WASDで移動、マウスで見回せる",
+		"壊された街を直して\nスコアを稼ごう",
 		60.0f
 		});
 
@@ -239,7 +241,8 @@ void TutorialController::BuildSteps()
 	m_steps.push_back({
 		"テープを拾おう",
 		"テープに近づいて Eキーで拾う",
-		"テープに近づいて Eキーで拾おう",
+		"テープに近づいて Eキーで拾うことができる",
+		"アイテムを拾うと、\n修復に使用できる",
 		120.0f
 		});
 
@@ -251,6 +254,7 @@ void TutorialController::BuildSteps()
 		"壊れた花をテープで修復しよう",
 		"花に近づいて Eキーで修復開始",
 		"壊れた花に近づいて Eキーで修復",
+		"修復することで、\nスコアを獲得できる",
 		120.0f
 		});
 
@@ -263,6 +267,7 @@ void TutorialController::BuildSteps()
 		"木の板でフェンスを直そう",
 		"木の板を拾って、壊れたフェンスを修復",
 		"木の板を拾い、壊れたフェンスで Eキー",
+		"修復時のスキルチェックで、\n修復時間が変わる",
 		120.0f
 		});
 
@@ -272,9 +277,10 @@ void TutorialController::BuildSteps()
 	//============================================================
 
 	m_steps.push_back({
-		"いたずら中のNeighborを通報しよう",
-		"Neighborに近づいて Rキーで通報",
-		"いたずらっ子に近づき、画面に入れて Rキー",
+		"いたずら中の町の住民を通報しよう",
+		"町の住民に近づいて Rキーで通報",
+		"町の住民に近づき、画面に入れて Rキー",
+		"通報すると警察が来て、\nいたずらを止めてくれる",
 		180.0f
 		});
 
@@ -286,6 +292,7 @@ void TutorialController::BuildSteps()
 		"ハンマーを届け出ポイントに届けよう",
 		"ハンマーを拾って、届け出ポイントで Eキー",
 		"ハンマーを拾い、届け出ポイントで Eキー",
+		"届けることで\nスコアボーナスを獲得",
 		120.0f
 		});
 
@@ -297,6 +304,7 @@ void TutorialController::BuildSteps()
 		"まとめ",
 		"Enterキーで本編をはじめる",
 		"Enterキーで本編をはじめる",
+		"",
 		0.0f
 		});
 }

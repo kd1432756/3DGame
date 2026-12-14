@@ -23,19 +23,20 @@ public:
 		StepPickTape,       // 2：テープを拾う
 		StepRepairFlower,   // 3：花を修復する
 		StepRepairFence,    // 4：フェンスを直す
-		StepReport,         // 5：通報する
-		StepDeliver,        // 6：危険物を届ける
-		StepSummary,        // 7：まとめ → 本編開始
+		StepReport,			// 5：通報する
+		StepDeliver,		// 6：危険物を届ける
+		StepSummary,		// 7：まとめ → 本編開始
 		StepCount
 	};
 
 	// ステップ
 	struct TutorialStep
 	{
-		std::string text;                 // テキスト
-		std::string hint;                 // ヒント
-		std::string strongHint;           // 詳しいヒント
-		float timeoutSeconds = 0.0f;      // 詰まり防止用
+		std::string text;				// テキスト
+		std::string hint;				// ヒント
+		std::string strongHint;			// 詳しいヒント
+		std::string description;		// 説明
+		float timeoutSeconds = 0.0f;	// 詰まり防止用
 	};
 
 	TutorialController()
