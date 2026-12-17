@@ -92,7 +92,7 @@ void TitleUI::Update()
 		// 初回はチュートリアルから始める
 		if (!SceneManager::Instance().IsTutorialCompleted())
 		{
-			SceneManager::Instance().SetStage(SceneManager::StageType::Stage3);
+			SceneManager::Instance().SetStage(SceneManager::StageType::Stage2);
 			SceneManager::Instance().SetSceneScale(0.5f);
 
 			SceneManager::Instance().SetRequestTutorial(true);
@@ -105,7 +105,7 @@ void TitleUI::Update()
 	if (trigger && m_buttons[BtnTutorial].hover)
 	{
 		// チュートリアルから始める
-		SceneManager::Instance().SetStage(SceneManager::StageType::Stage3);
+		SceneManager::Instance().SetStage(SceneManager::StageType::Stage2);
 		SceneManager::Instance().SetSceneScale(0.5f);
 
 		SceneManager::Instance().SetRequestTutorial(true);

@@ -17,7 +17,11 @@
 
 void TutorialController::Init()
 {
-	
+	const auto bgm = KdAudioManager::Instance().Play("Asset/Sound/BGM/GameBGM.wav", true);
+	if (bgm)
+	{
+		bgm->SetVolume(0.1f);
+	}
 }
 
 void TutorialController::SetNeighbor(const std::shared_ptr<Neighbor>& neighbor)
@@ -44,6 +48,7 @@ std::shared_ptr<Neighbor> TutorialController::GetActorNeighbor() const
 
 void TutorialController::StartTutorial()
 {
+
 	// Neighborをスクリプト制御にする
 	for (const auto& neighbor : m_neighbors)
 	{
@@ -196,6 +201,11 @@ void TutorialController::UpdateCurrentStep()
 			ui->SetStepDone(true);
 		}
 
+		if (const auto se = KdAudioManager::Instance().Play("Asset/Sound/SE/Success.wav"))
+		{
+			se->SetVolume(0.2f);
+		}
+
 		m_stepDoneDelay = kStepDoneDelay;
 	}
 }
@@ -230,7 +240,7 @@ void TutorialController::BuildSteps()
 		"WASDで移動してみよう",
 		"マウスで見回す ／ 3m以上移動するとクリア",
 		"WASDで移動、マウスで見回せる",
-		"壊された街を直して\nスコアを稼ごう",
+		"基本操作を覚えて、\n街の中を自由に移動しよう",
 		60.0f
 		});
 
@@ -247,26 +257,25 @@ void TutorialController::BuildSteps()
 		});
 
 	//============================================================
-	// ステップ3：修復する（花）
+	// ステップ3：花を直す
 	//============================================================
 
 	m_steps.push_back({
 		"壊れた花をテープで修復しよう",
-		"花に近づいて Eキーで修復開始",
-		"壊れた花に近づいて Eキーで修復",
+		"花に近づいて クリックで修復開始",
+		"壊れた花に近づいて クリックで修復",
 		"修復することで、\nスコアを獲得できる",
 		120.0f
 		});
 
 	//============================================================
 	// ステップ4：フェンスを直す
-	// フェンスは最初から壊れているものとする
 	//============================================================
 
 	m_steps.push_back({
 		"木の板でフェンスを直そう",
 		"木の板を拾って、壊れたフェンスを修復",
-		"木の板を拾い、壊れたフェンスで Eキー",
+		"木の板を拾い、壊れたフェンスに クリック",
 		"修復時のスキルチェックで、\n修復時間が変わる",
 		120.0f
 		});
@@ -297,7 +306,7 @@ void TutorialController::BuildSteps()
 		});
 
 	//============================================================
-	// ステップ7：まとめ → 本編開始
+	// ステップ7：まとめ
 	//============================================================
 
 	m_steps.push_back({
@@ -384,12 +393,13 @@ void TutorialController::OnEnterStep(int stepId)
 		if (auto ui = m_wpUI.lock())
 		{
 			ui->ShowSummary({
-				"まとめ",
-				"壊れた物を見つけて、合うアイテムで直そう",
-				"いたずら中のご近所さんは、通報して警察に捕まえてもらおう",
-				"危険なアイテムは届け出ポイントに届けてボーナス！",
-				"朝6時から夜10時まで、スコアを稼ごう",
-				"Enterキーで本編スタート！",
+					"まとめ",
+					"朝6時から夜10時まで、街を直してスコアを稼ごう",
+					"壊れた物は、合うアイテムで修復しよう",
+					"いたずら中の住民は通報して、警察に止めてもらおう",
+					"危険なアイテムを届けると、修復ボーナスアップ！",
+					"壊れた物を放置すると、スコアが減ってしまう",
+					"Enterキーで本編スタート！",
 				});
 		}
 		break;

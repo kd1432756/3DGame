@@ -88,5 +88,5 @@ private:
 	static constexpr float kSummaryTitleY = 250.0f;
 	static constexpr float kSummaryFirstLineY = 160.0f;
 	static constexpr float kSummaryLineX = -480.0f;
-	static constexpr float kSummaryLineStep = 42.0f;
+	static constexpr float kSummaryLineStep = 80.0f;
 };

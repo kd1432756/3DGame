@@ -94,9 +94,7 @@ void GameStateUI::Update()
 		{
 			m_timer = 0.0f;
 
-			gameScene->SetGameState(
-				GameScene::GameState::Result
-			);
+			gameScene->SetGameState(GameScene::GameState::Result);
 
 			m_displayState = DisplayState::None;
 		}
